@@ -1,0 +1,49 @@
+# Complément de compose.yaml sur le VPS uniquement (ADR-0007, docs/technique/exploitation.md §5).
+#
+# Ajoute la préproduction à côté de la production, sur la même machine :
+#   production    → server + db                  → https://<IP>       (suit main)
+#   préproduction → server-preprod + db-preprod  → https://<IP>:8443  (suit dev)
+# Un seul Caddy sert les deux, avec un seul certificat pour l'IP.
+#
+#   docker compose -f compose.yaml -f compose.vps.yaml <commande>
+#
+# Les images sont désignées dans le .env du VPS (EPIQUEST_IMAGE et EPIQUEST_PREPROD_IMAGE).
+
+services:
+  server-preprod:
+    image: ${EPIQUEST_PREPROD_IMAGE:-ghcr.io/epiquest-dnd/epiquest-dndiscombobulate:dev}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-epiquest}:${POSTGRES_PREPROD_PASSWORD:?définir POSTGRES_PREPROD_PASSWORD dans .env}@db-preprod:5432/${POSTGRES_DB:-epiquest}
+    depends_on:
+      db-preprod:
+        condition: service_healthy
+
+  # Base séparée : la préproduction ne touche jamais aux données de production.
+  db-preprod:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-epiquest}
+      POSTGRES_PASSWORD: ${POSTGRES_PREPROD_PASSWORD:?définir POSTGRES_PREPROD_PASSWORD dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-epiquest}
+    volumes:
+      - db-preprod-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  caddy:
+    environment:
+      PREPROD_ADDRESS: ${SITE_ADDRESS:?définir SITE_ADDRESS dans .env}:8443
+    ports:
+      - '8443:8443'
+      - '8443:8443/udp'
+    volumes:
+      # Remplace le Caddyfile de compose.yaml (même cible).
+      - ./Caddyfile.vps:/etc/caddy/Caddyfile:ro,Z
+
+volumes:
+  db-preprod-data:

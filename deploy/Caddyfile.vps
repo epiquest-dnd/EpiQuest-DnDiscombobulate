@@ -1,0 +1,23 @@
+# Reverse proxy du VPS (ADR-0007) : production et préproduction sur la même IP.
+# Remplace le Caddyfile de la racine via deploy/compose.vps.yaml.
+{
+	# Let's Encrypt n'accepte que des certificats courts (6 jours) pour une adresse IP.
+	cert_issuer acme {
+		profile shortlived
+	}
+	# Les navigateurs n'envoient pas de nom (SNI) quand on visite une IP. Sans ce réglage, Caddy
+	# chercherait le certificat de l'IP du conteneur et refuserait la connexion (« internal error »).
+	default_sni {$SITE_ADDRESS}
+}
+
+# Production (main) : https://<IP>
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy server:3000
+}
+
+# Préproduction (dev) : https://<IP>:8443, même certificat.
+{$PREPROD_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy server-preprod:3000
+}

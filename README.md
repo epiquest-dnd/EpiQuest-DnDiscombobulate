@@ -10,6 +10,15 @@ Table de jeu de rôle virtuelle pour la 5e édition, à utiliser autour d'une vr
 
 _À compléter : fonctionnalités principales et captures d'écran._
 
+## En ligne
+
+| Environnement | URL | Mis à jour |
+|---|---|---|
+| Production | https://159.173.138.75 | à chaque release mergée sur `main` |
+| Préproduction | https://159.173.138.75:8443 | à chaque merge sur `dev` |
+
+Déploiement continu et exploitation du serveur : [exploitation.md](docs/technique/exploitation.md#5-déploiement-continu).
+
 ## Prérequis
 
 - Node.js 22.22.2 ou plus récent en 22.x (voir `.nvmrc`) et npm 10.

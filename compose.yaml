@@ -3,7 +3,8 @@
 #
 #   En local :  cp .env.example .env   puis   docker compose up --build
 #               → http://localhost
-#   Sur le VPS : déployé par GitHub Actions (docs/technique/exploitation.md §5)
+#   Sur le VPS : déployé par GitHub Actions avec deploy/compose.vps.yaml, qui ajoute la préproduction
+#               (docs/technique/exploitation.md §5)
 
 name: epiquest
 

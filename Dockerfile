@@ -30,6 +30,8 @@ RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY packages/shared/src packages/shared/src
 COPY packages/rules-engine/src packages/rules-engine/src
 COPY apps/server/src apps/server/src
+# Migrations SQL, appliquées au déploiement par apps/server/src/db/migrate.ts.
+COPY apps/server/drizzle apps/server/drizzle
 COPY --from=web /app/apps/web/dist apps/web/dist
 
 USER node
