@@ -5,6 +5,9 @@
 	cert_issuer acme {
 		profile shortlived
 	}
+	# Les navigateurs n'envoient pas de nom (SNI) quand on visite une IP. Sans ce réglage, Caddy
+	# chercherait le certificat de l'IP du conteneur et refuserait la connexion (« internal error »).
+	default_sni {$SITE_ADDRESS}
 }
 
 # Production (main) : https://<IP>
