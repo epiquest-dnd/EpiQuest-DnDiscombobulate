@@ -103,7 +103,7 @@ Conformément à la charte IA du groupe IONIS, cette section déclare les outils
 
 | Outil | Usage |
 |---|---|
-| Claude Code | Documentation : rédaction des fichiers du dépôt, des modèles de contribution et des ADR ; comparatif des API du SRD (Open5e, D&D 5e API) ; code : initialisation du monorepo, relecture du module de comptes, thème PrimeVue, composants et pages d'authentification du web, routes mobiles du serveur, application Android (projet Kotlin Multiplatform, client d'API, écran de connexion) ; tests : tests unitaires du web et du mobile, tests de bout en bout avec audit axe ; visuels : maquettes des pages de connexion et d'inscription |
+| Claude Code | Documentation : rédaction des fichiers du dépôt, des modèles de contribution et des ADR ; comparatif des API du SRD (Open5e, D&D 5e API) ; code : initialisation du monorepo, relecture du module de comptes, thème PrimeVue, composants et pages d'authentification du web, design system web (jetons, page de démonstration, corrections d'accessibilité des composants PrimeVue), routes mobiles du serveur, application Android (projet Kotlin Multiplatform, client d'API, écran de connexion) ; tests : tests unitaires du web et du mobile, tests de bout en bout avec audit axe ; visuels : maquettes des pages de connexion et d'inscription |
 
 ## Licence
 

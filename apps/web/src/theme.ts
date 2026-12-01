@@ -129,7 +129,23 @@ export const EpiQuestPreset = definePreset(Aura, {
     button: {
       colorScheme: {
         light: { root: { primary: { focusRing: { color: '{surface.900}' } } } },
-        dark: { root: { primary: { focusRing: { color: '{primary.500}' } } } },
+        dark: {
+          root: {
+            primary: { focusRing: { color: '{primary.500}' } },
+            danger: {
+              background: '{red.200}',
+              hoverBackground: '{red.100}',
+              activeBackground: '{red.300}',
+              borderColor: '{red.200}',
+              hoverBorderColor: '{red.100}',
+              activeBorderColor: '{red.300}',
+              color: '{surface.900}',
+              hoverColor: '{surface.900}',
+              activeColor: '{surface.900}',
+              focusRing: { color: '{red.200}', shadow: 'none' },
+            },
+          },
+        },
       },
     },
     message: {
@@ -156,6 +172,14 @@ export const EpiQuestPreset = definePreset(Aura, {
     },
   },
 });
+
+export const accessiblePassThrough = {
+  listbox: {
+    list: { tabindex: 0 },
+    hiddenFirstFocusableEl: { tabindex: -1 },
+    hiddenLastFocusableEl: { tabindex: -1 },
+  },
+};
 
 export const themeOptions = {
   preset: EpiQuestPreset,
