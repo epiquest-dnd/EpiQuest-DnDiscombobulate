@@ -65,5 +65,88 @@
     "notFound": "This page doesn't exist.",
     "internalError": "Something went wrong on our side. Try again in a moment.",
     "unreachable": "Can't reach the server. Check your connection and try again."
+  },
+  "designSystem": {
+    "pageTitle": "Design system",
+    "title": "Design system",
+    "intro": "The building blocks of the Discombobulate interface, checked for WCAG 2.2 AA in the night theme used at the table.",
+    "colors": {
+      "title": "Colours",
+      "intro": "Every pairing below meets AA contrast on Navy. Status is never shown by colour alone.",
+      "navy": {
+        "name": "Midnight Navy",
+        "usage": "Background of the game table and of every page."
+      },
+      "gold": {
+        "name": "Torch Gold",
+        "usage": "Primary actions, focus ring and links."
+      },
+      "ember": {
+        "name": "Ember Red",
+        "usage": "Danger and damage, on light surfaces only."
+      },
+      "emberLight": {
+        "name": "Ember Light",
+        "usage": "Error text and borders on Navy."
+      },
+      "stone": {
+        "name": "Stone Gray",
+        "usage": "Secondary text on Parchment."
+      },
+      "parchment": {
+        "name": "Parchment",
+        "usage": "Text on Navy; background of character sheets."
+      }
+    },
+    "type": {
+      "title": "Typography",
+      "sample": "Roll for initiative"
+    },
+    "buttons": {
+      "title": "Buttons",
+      "primary": "Roll initiative",
+      "secondary": "Save draft",
+      "text": "Cancel",
+      "danger": "Delete character"
+    },
+    "fields": {
+      "title": "Fields",
+      "name": "Character name",
+      "nameHint": "Shown on the map and in the dice log.",
+      "backstory": "Backstory",
+      "backstoryError": "Write at least one sentence."
+    },
+    "list": {
+      "title": "Lists",
+      "chooseClass": "Choose a class",
+      "chosen": "Selected: {name}",
+      "party": "Party",
+      "classes": {
+        "barbarian": "Barbarian",
+        "bard": "Bard",
+        "cleric": "Cleric",
+        "druid": "Druid",
+        "fighter": "Fighter",
+        "wizard": "Wizard"
+      }
+    },
+    "tabs": {
+      "title": "Tabs",
+      "abilities": "Abilities",
+      "skills": "Skills",
+      "inventory": "Inventory",
+      "abilitiesText": "Strength 10, Dexterity 14, Constitution 12, Intelligence 13, Wisdom 11, Charisma 16.",
+      "skillsText": "Proficient in Performance, Persuasion and Insight.",
+      "inventoryText": "Lute, rapier, leather armour and 15 gold pieces."
+    },
+    "dialog": {
+      "title": "Dialog",
+      "open": "Start combat",
+      "header": "Start combat?",
+      "body": "Initiative will be rolled for every creature on the map.",
+      "cancel": "Cancel",
+      "confirm": "Start",
+      "started": "Combat started."
+    }
   }
 }
