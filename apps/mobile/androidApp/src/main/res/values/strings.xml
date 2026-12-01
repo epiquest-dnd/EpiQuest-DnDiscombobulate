@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Discombobulate</string>
+    <string name="brand_kind">Virtual tabletop</string>
+
+    <string name="login_title">Sign in to roll</string>
+    <string name="login_tagline">Pick up your campaign where the dice left it.</string>
+    <string name="field_email">Email</string>
+    <string name="field_password">Password</string>
+    <string name="password_show">Show password</string>
+    <string name="password_show_short">Show</string>
+    <string name="password_hide_short">Hide</string>
+    <string name="login_submit">Sign in</string>
+    <string name="login_submitting">Signing in…</string>
+
+    <string name="api_status_checking">Checking the server…</string>
+    <string name="api_status_online">Server online</string>
+    <string name="api_status_offline">Server unreachable</string>
+
+    <string name="home_welcome">Welcome, %1$s</string>
+    <string name="home_sign_out">Sign out</string>
+
+    <string name="error_email_required">Enter your email.</string>
+    <string name="error_password_required">Enter your password.</string>
+    <string name="error_auth_invalid_credentials">Email or password is incorrect.</string>
+    <string name="error_auth_invalid_input">Check the highlighted fields.</string>
+    <string name="error_auth_weak_password">Use between %1$s and %2$s characters.</string>
+    <string name="error_auth_email_taken">An account already uses this email.</string>
+    <string name="error_auth_unauthenticated">Sign in to continue.</string>
+    <string name="error_server_internal">Something went wrong on our side. Try again in a moment.</string>
+    <string name="error_server_unreachable">Can\'t reach the server. Check your connection and try again.</string>
+</resources>
