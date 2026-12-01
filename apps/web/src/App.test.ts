@@ -1,11 +1,37 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import PrimeVue from 'primevue/config';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App.vue';
 import { createAppI18n } from './i18n.ts';
+import { router } from './router.ts';
+import { themeOptions } from './theme.ts';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('App', () => {
-  it('affiche le titre traduit dans un titre de niveau 1', () => {
-    const wrapper = mount(App, { global: { plugins: [createAppI18n()] } });
-    expect(wrapper.get('main h1').text()).toBe('EpiQuest');
+  it('envoie un visiteur non connecté sur la page de connexion', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ code: 'auth.unauthenticated' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
+    );
+
+    await router.push('/');
+    await router.isReady();
+    const wrapper = mount(App, {
+      global: { plugins: [createAppI18n(), router, [PrimeVue, { theme: themeOptions }]] },
+    });
+    await flushPromises();
+
+    expect(router.currentRoute.value.path).toBe('/login');
+    expect(router.currentRoute.value.query.redirect).toBe('/');
+    expect(wrapper.get('main h1').text()).toBe('Sign in to roll');
   });
 });

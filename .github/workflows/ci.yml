@@ -1,7 +1,7 @@
 # Intégration continue (issues #17, #18, #22 et #23).
 #
-# À chaque PR vers dev ou main, et à chaque push sur ces branches : lint, formatage, types, tests, build du web, application mobile
-# (tests, Lint, APK) et image Docker.
+# À chaque PR vers dev ou main, et à chaque push sur ces branches : lint, formatage, types, tests, tests de bout en bout
+# avec audit d'accessibilité, application mobile (tests, Lint, APK), build du web et de l'image Docker.
 # Ces vérifications sont obligatoires pour merger (rulesets de dev et main).
 # Sur un push vers dev ou main, le job `deploy` met ensuite à jour la préproduction ou la production (#19).
 name: CI
@@ -110,6 +110,51 @@ jobs:
           path: |
             apps/mobile/androidApp/build/reports/
             apps/mobile/shared/build/reports/
+          retention-days: 7
+
+  e2e:
+    name: Tests de bout en bout et accessibilité
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Le site construit et l'API tournent ensemble, sur une base dédiée (e2e/global-setup.ts).
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: epiquest
+          POSTGRES_PASSWORD: epiquest
+          POSTGRES_DB: epiquest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U epiquest -d epiquest"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Navigateur de test
+        run: npx playwright install --with-deps chromium
+
+      - name: Parcours et audit axe (WCAG 2.2 AA)
+        run: npm run test:e2e
+        env:
+          E2E_DATABASE_URL: postgres://epiquest:epiquest@localhost:5432/epiquest_e2e
+
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
           retention-days: 7
 
   docker:
