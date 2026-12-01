@@ -21,13 +21,36 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: { parser: tseslint.parser },
     },
+    rules: {
+      // Un label relié par for/id suffit ; les champs PrimeVue comptent comme des contrôles.
+      'vuejs-accessibility/label-has-for': [
+        'error',
+        {
+          required: { some: ['nesting', 'id'] },
+          controlComponents: [
+            'InputText',
+            'Password',
+            'Textarea',
+            'Select',
+            'InputNumber',
+            'Checkbox',
+          ],
+        },
+      ],
+    },
   },
   {
     files: ['apps/web/**'],
     languageOptions: { globals: globals.browser },
   },
+  // Routage par fichiers : le nom d'une page est son URL (login.vue → /login), definePage est une macro globale.
   {
-    files: ['apps/server/**', 'packages/**', '*.config.{js,ts}'],
+    files: ['apps/web/src/pages/**/*.vue'],
+    languageOptions: { globals: { definePage: 'readonly' } },
+    rules: { 'vue/multi-word-component-names': 'off' },
+  },
+  {
+    files: ['apps/server/**', 'packages/**', 'e2e/**', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
   {

@@ -27,12 +27,13 @@ Si le port 5432 est déjà pris sur ta machine, change `DB_PORT` et le port de `
 
 ### Bases de données
 
-Le conteneur PostgreSQL contient deux bases :
+Le conteneur PostgreSQL contient trois bases :
 
 | Base | Variable | Utilisée par |
 |---|---|---|
 | `epiquest` | `DATABASE_URL` | `npm run dev:server` ; migrations appliquées à la main avec `npm run db:migrate` |
 | `epiquest_test` | `TEST_DATABASE_URL` | `npm test` : créée si elle n'existe pas et migrée automatiquement avant les tests du serveur (`apps/server/src/test/global-setup.ts`) |
+| `epiquest_e2e` | `E2E_DATABASE_URL` (facultative) | `npm run test:e2e` : créée, migrée et vidée avant chaque lancement (`e2e/global-setup.ts`). Sans la variable, même serveur que `TEST_DATABASE_URL` avec le nom `epiquest_e2e` |
 
 Les tests du serveur qui utilisent la base passent par `src/test/db.ts` : `createTestDb()` pour se connecter, `resetDb(db)` dans un `beforeEach` pour repartir de tables vides. Les fichiers de test du serveur s'exécutent l'un après l'autre, puisqu'ils partagent cette base.
 
@@ -97,6 +98,10 @@ Le test `http/openapi.test.ts` échoue si une route n'est pas documentée, ou si
 |---|---|
 | `npm test` | Vérification des types puis tous les tests (un seul rapport Vitest) ; PostgreSQL doit tourner (`npm run db:up`) |
 | `npx vitest` | Tests en mode surveillance, relancés à chaque modification |
+| `npm run test:e2e` | Tests de bout en bout (Playwright) : construit le web, lance le serveur sur le port 4173 et rejoue les parcours dans Chromium, avec un audit axe WCAG 2.2 AA de chaque page (`e2e/`). PostgreSQL doit tourner |
+| `npx playwright test --ui` | Les mêmes tests dans l'interface de Playwright, pour les suivre pas à pas |
+| `npx playwright install --with-deps chromium` | À faire une fois : télécharge le navigateur de test et ses bibliothèques système (demande `sudo` sous Linux et WSL) |
+| `npx playwright install chromium` puis `sudo dnf install -y nspr nss nss-util atk at-spi2-atk at-spi2-core libXcomposite libXdamage libXext libXfixes libXrandr mesa-libgbm alsa-lib fontconfig liberation-sans-fonts google-noto-sans-fonts` | Même chose sous **Fedora** (WSL compris), où `--with-deps` échoue faute d'`apt-get`. Sans `fontconfig` ni police système, Chromium s'arrête dès qu'il affiche du texte |
 | `npx vitest packages/rules-engine` | Tests d'un seul dossier |
 | `npm run typecheck` | Vérification des types seule |
 | `npm run db:up` | Démarre PostgreSQL (Docker) |
@@ -106,7 +111,7 @@ Le test `http/openapi.test.ts` échoue si une route n'est pas documentée, ou si
 | `npm install <paquet> -w @epiquest/server` | Ajoute une dépendance à un espace de travail (version exacte, grâce à `save-exact`) |
 | `npm run lint` / `npm run lint:fix` | ESLint sur tout le dépôt (TypeScript, Vue, accessibilité des composants) / avec corrections automatiques |
 | `npm run format` / `npm run format:check` | Reformate avec Prettier / vérifie sans modifier |
-| `npm run check` | Lint, formatage, types et tests : ce que lance la CI |
+| `npm run check` | Lint, formatage, types et tests unitaires. La CI lance aussi `npm run test:e2e` dans un job séparé |
 | `docker compose up --build` | Produit complet sur http://localhost (base, serveur, site, Caddy). Demande un `.env` copié depuis `.env.example` |
 
 **Hooks Git** : `npm ci` installe deux hooks (husky). Avant chaque commit, ESLint et Prettier corrigent les fichiers ajoutés ; le message de commit est vérifié par commitlint (Conventional Commits, types et domaines de [organisation.md](../projet/organisation.md)). La CI refait les mêmes vérifications, et contrôle aussi le titre de la PR.

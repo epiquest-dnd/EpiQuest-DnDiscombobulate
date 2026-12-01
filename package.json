@@ -22,8 +22,9 @@
     "srd:fetch": "npm run srd:fetch --workspace @epiquest/server",
     "srd:import": "npm run srd:import --workspace @epiquest/server",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e",
     "test": "npm run typecheck && vitest run",
+    "test:e2e": "playwright test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
@@ -32,9 +33,11 @@
     "prepare": "husky"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
     "@types/node": "22.20.5",
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",

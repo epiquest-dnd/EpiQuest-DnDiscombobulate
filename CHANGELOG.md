@@ -12,3 +12,4 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Documentation de cadrage, backlog et fichiers de base du dépôt.
 - Comptes utilisateurs côté serveur : inscription, connexion, déconnexion et sessions de 7 jours (cookie pour le web, jeton porteur pour le mobile).
 - Produit en ligne : production sur https://159.173.138.75 (suit `main`) et préproduction sur https://159.173.138.75:8443 (suit `dev`), mises à jour automatiquement après chaque merge.
+- Pages web de connexion et d'inscription aux couleurs de la charte Discombobulate, avec erreurs annoncées aux lecteurs d'écran, et page d'accueil provisoire avec déconnexion.
