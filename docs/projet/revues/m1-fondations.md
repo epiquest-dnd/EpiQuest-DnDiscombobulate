@@ -105,8 +105,8 @@ Le milestone est complet : modèle de données, monorepo, CI, Docker, import du 
 
 ## 8. Conséquences pour le M2
 
-Le M2 « Personnages & cartes » se termine le **6 décembre** et compte **13 issues ouvertes**, toutes sans responsable. Avec le retard du M1, il reste 5 jours.
+**Décision du 1er décembre** : le calendrier glisse d'une semaine ([organisation.md](../organisation.md#2-calendrier)). Le M2 « Personnages & cartes » finit le **13 décembre**, le M3 le 27 décembre, le M4 le 24 janvier et le M5 le 5 février.
 
+- 13 issues ouvertes, toutes sans responsable : à répartir au planning du M2.
 - **#34** (CI mobile : tests et APK en artefact) est déjà en grande partie couverte par la PR #112 : à vérifier et fermer.
 - Priorités hautes à prendre d'abord : #28 (statistiques dérivées), #29 (API du moteur de règles), #35 (éditeur de cartes), #36 (murs et portes).
-- **À décider au planning** : décaler la fin du M2 (et donc M3, dont la démo au follow-up) ou réduire son périmètre.

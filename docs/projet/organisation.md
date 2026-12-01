@@ -33,11 +33,12 @@ Règles communes :
 |---|---|---|---|
 | **M0 · Cadrage & architecture** | 2 → 8 nov. | ADR, format des effets, conventions, fichiers du dépôt | — |
 | **M1 · Fondations** | 9 → 22 nov. | Modèle de données, monorepo, CI, Docker, import SRD, analyseur de dés, comptes, squelette mobile, charte, déploiement continu | v0.1.0 |
-| **M2 · Personnages & cartes** | 23 nov. → 6 déc. | Stats dérivées, jets serveur, campagnes, assistant et fiche web, éditeur de cartes, murs/portes, pions, CI mobile | v0.2.0 |
-| **M3 · Table de jeu** | 7 → 20 déc. | Ligne de vue, vues synchronisées et filtrées, résolution des actions, bestiaire, assistant mobile — **démo au follow-up** | v0.3.0 |
-| **M4 · Combat & mobile** | 21 déc. → 17 janv. | Brouillard, initiative, effets MJ, annulation, montée de niveau, rencontres, vue textuelle, fiche/dés mobile, campagne de démo | v0.4.0 |
-| **M5 · Qualité & soutenance** | 18 → 29 janv. | Audits d'accessibilité, docs, mesures de perf, sécurité, test du nouvel arrivant, répétitions | **v1.0.0** |
+| **M2 · Personnages & cartes** | 23 nov. → 13 déc. | Stats dérivées, jets serveur, campagnes, assistant et fiche web, éditeur de cartes, murs/portes, pions, CI mobile | v0.2.0 |
+| **M3 · Table de jeu** | 14 → 27 déc. | Ligne de vue, vues synchronisées et filtrées, résolution des actions, bestiaire, assistant mobile — **démo au follow-up** | v0.3.0 |
+| **M4 · Combat & mobile** | 28 déc. → 24 janv. | Brouillard, initiative, effets MJ, annulation, montée de niveau, rencontres, vue textuelle, fiche/dés mobile, campagne de démo | v0.4.0 |
+| **M5 · Qualité & soutenance** | 25 janv. → 5 févr. | Audits d'accessibilité, docs, mesures de perf, sécurité, test du nouvel arrivant, répétitions | **v1.0.0** |
 
+- **Calendrier décalé d'une semaine le 1er décembre 2026** : le M1 a fini avec 9 jours de retard ([revue du M1](revues/m1-fondations.md)) ; M2 à M5 glissent d'une semaine.
 - M4 inclut les fêtes : chacun annonce ses disponibilités avant le 18 décembre et on ajuste.
 - La date de M5 est à caler sur la date réelle de soutenance dès qu'elle est connue.
 - Le follow-up de décembre est facultatif mais on y va : c'est le seul retour avant la soutenance.
