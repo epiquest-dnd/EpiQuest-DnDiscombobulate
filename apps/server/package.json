@@ -8,7 +8,9 @@
     "start": "node --env-file-if-exists=../../.env src/index.ts",
     "typecheck": "tsc -p .",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "srd:fetch": "node src/modules/srd/cli/fetch.ts",
+    "srd:import": "node --env-file-if-exists=../../.env src/modules/srd/cli/import.ts"
   },
   "dependencies": {
     "@epiquest/rules-engine": "*",

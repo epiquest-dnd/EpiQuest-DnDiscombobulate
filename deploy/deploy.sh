@@ -6,7 +6,7 @@
 # Le workflow a déposé les fichiers du commit déployé dans incoming/. Le script :
 #   1. les installe dans /srv/epiquest ;
 #   2. télécharge l'image de l'environnement ;
-#   3. démarre sa base et applique les migrations Drizzle ;
+#   3. démarre sa base, applique les migrations Drizzle et importe le SRD ;
 #   4. redémarre son serveur et attend qu'il soit sain ;
 #   5. démarre ou recharge Caddy, puis fait le ménage dans les vieilles images.
 set -euo pipefail
@@ -38,9 +38,11 @@ docker login ghcr.io --username github-actions --password-stdin > /dev/null
 trap 'docker logout ghcr.io > /dev/null' EXIT
 compose pull "$server"
 
-# 3. Base et migrations, avant que le nouveau serveur ne démarre.
+# 3. Base, migrations et données du SRD, avant que le nouveau serveur ne démarre.
+#    L'import est idempotent : sans changement du cache, il n'écrit que sa ligne import_version.
 compose up -d --wait "$db"
 compose run --rm --no-deps "$server" node apps/server/src/db/migrate.ts
+compose run --rm --no-deps "$server" node apps/server/src/modules/srd/cli/import.ts
 
 # 4. Serveur : --wait attend le healthcheck de l'image (/api/health).
 compose up -d --wait --wait-timeout 120 "$server"

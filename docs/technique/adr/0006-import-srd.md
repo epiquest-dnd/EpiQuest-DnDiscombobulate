@@ -84,3 +84,9 @@ Justification :
 - Structure des actions de monstres chez Open5e : 390 actions avec attaque structurée sur 989, contre 440 sur 838 dans la D&D 5e API. À mesurer avant le bestiaire (M3).
 - Erreurs connues des données Open5e, à suivre avant l'import des monstres et des objets : dégâts des attaques de créatures manquants ou faux (ticket open5e/open5e-api#1004, ouvert), 15 objets magiques du SRD 5.2.1 absents (open5e/open5e-api#1014, ouvert). Le statut de relecture `review` du format des règles sert à ne pas utiliser ces données sans vérification.
 - Open5e compte chaque variante d'objet à part (une ligne par type d'armure adamantine, par exemple) : à regrouper ou non lors de l'import.
+
+> **Mise à jour du 1er déc. 2026** (import, issue #20) :
+>
+> - Le filtre `document__key=srd-2024` est **ignoré** par Open5e sur `items`, `magicitems` et `weapons`, qui renvoient aussi le SRD 2014 et le livre tiers `vom`. Le téléchargement les écarte donc avant d'écrire le cache, en plus du refus à l'import.
+> - Une clé Open5e n'est unique que dans sa ressource : `srd-2024_shield` est un sort et un objet, `srd-2024_druid` une classe et un monstre. `rule_entry` a donc pour clé (`kind`, `id`) ; les identifiants restent les clés Open5e.
+> - Les variantes d'objets sont gardées séparément (une ligne par armure adamantine). Détails : [donnees-de-regles.md](../donnees-de-regles.md).

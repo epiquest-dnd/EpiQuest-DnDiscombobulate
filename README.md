@@ -50,7 +50,15 @@ cp .env.example .env
 docker compose up --build   # site sur http://localhost
 ```
 
-_À compléter (#18) : import du SRD et chargement de la campagne de démonstration._
+Données de règles du SRD 5.2, depuis le cache du dépôt (une fois la base migrée avec `npm run db:migrate`) :
+
+```sh
+npm run srd:import
+```
+
+Détails : [données de règles](docs/technique/donnees-de-regles.md).
+
+_À compléter (#18) : installation en une commande et chargement de la campagne de démonstration._
 
 ## Tests
 

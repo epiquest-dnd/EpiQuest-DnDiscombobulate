@@ -2,3 +2,4 @@
 export * from './namespaces.ts';
 export * from './game/users.ts';
 export * from './game/auth.ts';
+export * from './rules/srd.ts';

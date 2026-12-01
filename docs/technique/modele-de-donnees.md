@@ -22,7 +22,7 @@ Règles de séparation :
 | Sujet | Convention |
 |---|---|
 | Nommage | Tables et colonnes en `snake_case` anglais dans la base, `camelCase` côté TypeScript (Drizzle fait la conversion). Documentation en français. |
-| Identifiants de règles | `text`, clé Open5e de l'entrée (`srd-2024_fireball`). Contenu créé dans le produit : préfixe `custom_` (format-des-regles.md, section 2). |
+| Identifiants de règles | `text`, clé Open5e de l'entrée (`srd-2024_fireball`). Contenu créé dans le produit : préfixe `custom_` (format-des-regles.md, section 2). Une clé est unique **par type** seulement : Open5e réutilise `srd-2024_shield` pour le sort et pour l'objet. Une référence connaît toujours le type visé (`spell_id`, `item_id`…). |
 | Identifiants de partie | `uuid` v7 générés par le service qui crée l'entité (`v7()` du paquet `uuid`, ADR-0008) : triables par date, sans compteur devinable dans les URL. Pas de valeur par défaut en base. |
 | Dates | `timestamptz`, en UTC. Toute table de partie a `created_at` (fixé par le service, `defaultNow()` en filet) et `updated_at` (`$onUpdate` de Drizzle, `defaultNow()` à l'insertion). |
 | Données structurées | `jsonb` pour ce qui suit le format des règles ou des choix de création. Chaque colonne `jsonb` a un schéma de validation dans `packages/shared` (format-des-regles.md, section 9) ; aucune donnée non validée n'est écrite. |
@@ -52,7 +52,7 @@ erDiagram
     BACKGROUND }o--o| FEAT : "don d'origine"
 ```
 
-- **`rule_entry`** est la table commune à toutes les données de règles : identifiant, type, version d'import, statut de relecture. Chaque type a ensuite sa propre table avec ses colonnes de recherche (niveau de sort, facteur de puissance…) et ses données structurées en `jsonb`.
+- **`rule_entry`** est la table commune à toutes les données de règles : identifiant, type, version d'import, statut de relecture. Sa clé est le couple **(type, identifiant)**, puisqu'une même clé Open5e peut désigner deux types (section 2). Chaque type a ensuite sa propre table avec ses colonnes de recherche (niveau de sort, facteur de puissance…) et ses données structurées en `jsonb`.
 - Les **actions** (sorts, attaques d'armes, actions de monstres) suivent le [format de description des règles](format-des-regles.md). Un sort est une action ; une arme porte son action dans `item.data` ; un monstre porte la liste de ses actions dans `monster.data`.
 - **`class_spell`** est une vraie table plutôt qu'un tableau dans `spell` : l'assistant de création filtre souvent « les sorts de niveau 1 du magicien ».
 
@@ -186,19 +186,20 @@ Une ligne par exécution du script d'import (ADR-0006).
 | `source` | `text` | ✔ | `open5e-v2` |
 | `document_key` | `text` | ✔ | `srd-2024` |
 | `cache_hash` | `text` | ✔ | Empreinte SHA-256 du cache de réponses brutes utilisé |
+| `fetched_at` | `timestamptz` | ✔ | Date du téléchargement du cache depuis l'API (`manifest.json`) |
 | `started_at` / `finished_at` | `timestamptz` | ✔ / | Début et fin de l'exécution |
-| `status` | enum `running`, `succeeded`, `failed` | ✔ | |
-| `counts` | `jsonb` | | Nombre d'entrées par ressource : `{ "spells": 339, … }` |
+| `status` | enum `running`, `succeeded`, `failed` | ✔ | `failed` : rien n'a été écrit (transaction annulée) |
+| `counts` | `jsonb` | | Par type : entrées présentes, créées, modifiées, inchangées : `{ "spell": { "total": 339, "created": 0, "updated": 1, "unchanged": 338 }, … }` |
 
 #### `rule_entry`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
-| `id` | `text` PK | ✔ | Clé Open5e (`srd-2024_fireball`) ou `custom_…` |
-| `kind` | enum `species`, `class`, `subclass`, `background`, `feat`, `spell`, `item`, `monster`, `condition` | ✔ | Table de détail correspondante |
-| `import_id` | `uuid` FK `import_version` | ✔ | Dernier import qui a écrit l'entrée |
-| `review` | enum `auto`, `checked` | ✔ | Statut de relecture (format-des-regles.md, section 7) |
-| `source_hash` | `text` | ✔ | Empreinte de la réponse brute : un import qui ne change rien n'écrit rien |
+| `kind` | enum `species`, `class`, `subclass`, `background`, `feat`, `spell`, `item`, `monster`, `condition` | ✔ | PK avec `id`. Table de détail correspondante |
+| `id` | `text` | ✔ | PK avec `kind`. Clé Open5e (`srd-2024_fireball`) ou `custom_…` |
+| `import_id` | `uuid` FK `import_version` | ✔ | Dernier import qui a **modifié** l'entrée |
+| `review` | enum `auto`, `checked` | ✔ | Statut de relecture (format-des-regles.md, section 7). Une entrée modifiée par un import repasse à `auto` |
+| `source_hash` | `text` | ✔ | Empreinte de l'entrée convertie : un import qui ne change rien n'écrit rien |
 
 #### `rule_text`
 
@@ -206,7 +207,7 @@ Textes affichables, par langue (ADR-0006). `en` est la langue de référence.
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
-| `entry_id` | `text` FK `rule_entry` | ✔ | PK avec `lang` |
+| `kind`, `entry_id` | FK `rule_entry` (`kind`, `id`) | ✔ | PK avec `lang` |
 | `lang` | `text` | ✔ | Code BCP 47 : `en`, `fr` |
 | `name` | `text` | ✔ | Nom affiché |
 | `description` | `text` | | Texte du SRD, en Markdown |
@@ -214,7 +215,7 @@ Textes affichables, par langue (ADR-0006). `en` est la langue de référence.
 
 #### Tables de détail
 
-Chacune a pour clé `id` (`text`, PK et FK vers `rule_entry`) et une colonne `data` (`jsonb`) validée par le schéma de son type. Seules les colonnes utiles aux recherches sont sorties du `jsonb`.
+Chacune a pour clé `id` (`text`) et une colonne `kind` calculée, constante (`'spell'` dans `spell`), qui porte la FK (`kind`, `id`) vers `rule_entry`. Les autres tables référencent une table de détail par son seul `id` (`class_spell.spell_id` → `spell.id`). La colonne `data` (`jsonb`) suit le schéma de son type, décrit dans [donnees-de-regles.md](donnees-de-regles.md). Seules les colonnes utiles aux recherches sont sorties du `jsonb`.
 
 | Table | Colonnes en plus de `id` et `data` | Contenu de `data` |
 |---|---|---|
@@ -598,6 +599,7 @@ Effet en cours sur un combattant, au format des effets génériques (format-des-
 
 ## 7. Suite
 
-- Le schéma Drizzle et la première migration sont écrits avec le serveur (comptes : #22 ; import : #20).
-- La page `donnees-de-regles.md` détaillera le contenu de chaque colonne `data` des tables de règles, à partir de l'import réel.
+- Le schéma Drizzle et les migrations sont écrits (comptes : #22 ; import : #20).
+- [donnees-de-regles.md](donnees-de-regles.md) décrit l'import et le contenu de chaque colonne `data` des tables de règles.
+- Le rôle de base de données en lecture seule sur `rules` (section 1) n'est pas encore créé : le serveur et l'import utilisent le même rôle.
 - La campagne de démonstration (§02-L) sert de jeu d'essai du modèle : 4 personnages, 3 cartes dont une avec murs et portes, une rencontre par carte.
