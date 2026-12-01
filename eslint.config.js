@@ -21,6 +21,23 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: { parser: tseslint.parser },
     },
+    rules: {
+      // Un label relié par for/id suffit ; les champs PrimeVue comptent comme des contrôles.
+      'vuejs-accessibility/label-has-for': [
+        'error',
+        {
+          required: { some: ['nesting', 'id'] },
+          controlComponents: [
+            'InputText',
+            'Password',
+            'Textarea',
+            'Select',
+            'InputNumber',
+            'Checkbox',
+          ],
+        },
+      ],
+    },
   },
   {
     files: ['apps/web/**'],

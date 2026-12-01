@@ -2,13 +2,28 @@
   "app": {
     "title": "EpiQuest",
     "tagline": "A virtual tabletop for 5th edition, played around a real table.",
-    "brand": "Discombobulate"
+    "brand": "Discombobulate",
+    "kind": "Virtual tabletop"
+  },
+  "form": {
+    "errorSummary": "{count} problem to fix | {count} problems to fix",
+    "showPassword": "Show password"
+  },
+  "home": {
+    "pageTitle": "Home",
+    "greeting": "Welcome, {name}",
+    "placeholder": "Your campaigns will appear here.",
+    "signOut": "Sign out"
   },
   "auth": {
     "fields": {
       "email": "Email",
       "password": "Password",
       "displayName": "Display name"
+    },
+    "hints": {
+      "displayName": "Shown to your party. You can change it later.",
+      "password": "At least {min} characters."
     },
     "login": {
       "pageTitle": "Sign in",
@@ -19,11 +34,24 @@
       "noAccount": "New here?",
       "createAccount": "Create an account"
     },
+    "register": {
+      "pageTitle": "Create account",
+      "title": "Join the table",
+      "tagline": "One account for every campaign.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
     "validation": {
       "emailRequired": "Enter your email.",
-      "passwordRequired": "Enter your password."
+      "passwordRequired": "Enter your password.",
+      "displayNameRequired": "Enter a display name.",
+      "displayNameTooLong": "Use {max} characters or fewer.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordTooShort": "Use at least {min} characters.",
+      "passwordTooLong": "Use {max} characters or fewer."
     },
-    "errorSummary": "{count} problem to fix | {count} problems to fix",
     "invalidCredentials": "Email or password is incorrect.",
     "invalidInput": "Check the highlighted fields.",
     "weakPassword": "Use between {min} and {max} characters.",
