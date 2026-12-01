@@ -2,6 +2,7 @@
 package-lock.json
 dist/
 coverage/
+apps/web/src/typed-router.d.ts
 
 # Documentation : Prettier réaligne les tableaux Markdown, ce qui rend les diffs illisibles
 *.md

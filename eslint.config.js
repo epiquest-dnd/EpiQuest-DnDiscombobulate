@@ -26,6 +26,12 @@ export default tseslint.config(
     files: ['apps/web/**'],
     languageOptions: { globals: globals.browser },
   },
+  // Routage par fichiers : le nom d'une page est son URL (login.vue → /login), definePage est une macro globale.
+  {
+    files: ['apps/web/src/pages/**/*.vue'],
+    languageOptions: { globals: { definePage: 'readonly' } },
+    rules: { 'vue/multi-word-component-names': 'off' },
+  },
   {
     files: ['apps/server/**', 'packages/**', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
