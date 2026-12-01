@@ -79,7 +79,16 @@ L'émulateur Android tourne mal sous WSL : on l'utilise **sous Windows**, avec A
 3. Installer l'application, au choix :
    - dans Android Studio, ouvrir `\\wsl$\<distribution>\home\<utilisateur>\repo\EpiQuest-DnDiscombobulate\apps\mobile` et lancer la configuration `androidApp` ;
    - ou glisser l'APK construit dans WSL (`androidApp/build/outputs/apk/debug/androidApp-debug.apk`) sur la fenêtre de l'émulateur.
-4. Au démarrage, l'application affiche **« Server online »** si elle joint l'API, puis permet de se connecter avec un compte créé sur le web.
+4. Au premier lancement sur Android 17 (API 37), accepter la demande d'accès au **réseau local** (voir ci-dessous).
+5. L'application affiche alors **« Server online »** si elle joint l'API, puis permet de se connecter avec un compte créé sur le web.
+
+**Accès au réseau local (Android 17)** : une application qui cible l'API 37 ne peut plus joindre une adresse du réseau local (dont `10.0.2.2`) sans la permission `ACCESS_LOCAL_NETWORK` ; sans elle, les connexions sont abandonnées après 10 secondes, sans autre message. La permission n'est déclarée que dans la version de debug (`androidApp/src/debug/AndroidManifest.xml`) et l'application ne la demande que si l'adresse de l'API est locale (`LocalNetwork.kt`) : la version publiée visera une API publique en HTTPS.
+
+**Diagnostiquer** : les erreurs réseau sont journalisées avec la balise `EpiQuestAuth`. Depuis WSL, avec l'`adb` d'Android Studio :
+
+```sh
+/mnt/c/Users/<utilisateur>/AppData/Local/Android/Sdk/platform-tools/adb.exe logcat -s EpiQuestAuth
+```
 
 L'émulateur joint la machine Windows à l'adresse `10.0.2.2`, et WSL transmet les ports de Windows à son propre `localhost`. L'application vise donc `http://10.0.2.2:3000/` par défaut. Pour une autre adresse (téléphone réel sur le réseau local, préproduction) :
 
