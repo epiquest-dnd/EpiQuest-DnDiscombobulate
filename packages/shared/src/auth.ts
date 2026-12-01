@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { userSchema } from './users.ts';
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
@@ -24,3 +25,13 @@ export const loginInputSchema = z
 
 export type RegisterInput = z.infer<typeof registerInputSchema>;
 export type LoginInput = z.infer<typeof loginInputSchema>;
+
+export const mobileSessionSchema = z
+  .object({
+    user: userSchema,
+    token: z.string(),
+    expiresAt: z.iso.datetime(),
+  })
+  .meta({ id: 'MobileSession' });
+
+export type MobileSession = z.infer<typeof mobileSessionSchema>;
