@@ -11,5 +11,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Données de règles du SRD 5.2 dans la base : 9 espèces, 12 classes et leurs sous-classes, 4 historiques, 17 dons, 339 sorts, 963 objets, 331 monstres et les 15 états, importés depuis Open5e et mis à jour à chaque déploiement.
 - Documentation de cadrage, backlog et fichiers de base du dépôt.
 - Comptes utilisateurs côté serveur : inscription, connexion, déconnexion et sessions de 7 jours (cookie pour le web, jeton porteur pour le mobile).
+- Application Android (Kotlin Multiplatform, Jetpack Compose) : état du serveur et connexion avec un compte existant.
 - Produit en ligne : production sur https://159.173.138.75 (suit `main`) et préproduction sur https://159.173.138.75:8443 (suit `dev`), mises à jour automatiquement après chaque merge.
 - Pages web de connexion et d'inscription aux couleurs de la charte Discombobulate, avec erreurs annoncées aux lecteurs d'écran, et page d'accueil provisoire avec déconnexion.
