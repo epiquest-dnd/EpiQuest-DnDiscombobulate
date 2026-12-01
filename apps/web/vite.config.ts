@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [
     VueRouter({
+      root: fileURLToPath(new URL('.', import.meta.url)),
       routesFolder: fileURLToPath(new URL('./src/pages', import.meta.url)),
       dts: fileURLToPath(new URL('./src/typed-router.d.ts', import.meta.url)),
     }),

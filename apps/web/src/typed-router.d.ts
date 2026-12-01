@@ -65,7 +65,7 @@ declare module 'vue-router/auto-routes' {
    * @internal
    */
   export interface _RouteFileInfoMap {
-    'apps/web/src/pages/index.vue': {
+    'src/pages/index.vue': {
       routes:
         | '/'
       views:
@@ -73,7 +73,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'apps/web/src/pages/login.vue': {
+    'src/pages/login.vue': {
       routes:
         | '/login'
       views:
@@ -81,7 +81,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'apps/web/src/pages/register.vue': {
+    'src/pages/register.vue': {
       routes:
         | '/register'
       views:
