@@ -10,7 +10,7 @@ Chaque rubrique est écrite au fil des issues par la personne qui code la partie
 | Modèle de données | [modele-de-donnees.md](modele-de-donnees.md) | v1, en relecture |
 | Données de règles | `donnees-de-regles.md` | À créer (M1) |
 | Moteur de règles | [format-des-regles.md](format-des-regles.md) + `moteur-de-regles.md` | Format en brouillon |
-| Dés | [des.md](des.md) | Brouillon |
+| Dés | [des.md](des.md) | Analyseur v1 (#21) ; lancer (#26) et probabilités à écrire |
 | Cartes et vision | `cartes-et-vision.md` | À créer (M2-M3) |
 | Synchronisation des vues | `synchronisation.md` | À créer (M3) |
 | Application mobile | `mobile.md` | À créer (M1) |
