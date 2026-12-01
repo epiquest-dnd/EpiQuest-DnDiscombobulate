@@ -7,12 +7,14 @@ body {
   margin: 0;
   background: var(--p-surface-900);
   color: var(--p-text-color);
-  font-family: 'Inter Variable', system-ui, sans-serif;
-  font-size: 1rem;
+  font-family: var(--eq-font-body);
+  font-size: var(--eq-text-md);
+  line-height: var(--eq-leading-body);
 }
 h1,
 h2 {
-  font-family: 'Lora Variable', serif;
+  font-family: var(--eq-font-display);
+  line-height: var(--eq-leading-tight);
 }
 a {
   color: var(--p-primary-color);
