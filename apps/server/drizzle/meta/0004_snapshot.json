@@ -1,0 +1,1197 @@
+{
+  "id": "ddeb0049-4861-492a-b9e6-b5fea88c8627",
+  "prevId": "96a2a8a5-08e2-45e5-adee-0d51ee166660",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "game.app_user": {
+      "name": "app_user",
+      "schema": "game",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "user_role",
+          "typeSchema": "game",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'user'"
+        },
+        "email": {
+          "name": "email",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'en'"
+        },
+        "preferences": {
+          "name": "preferences",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "app_user_email_unique": {
+          "name": "app_user_email_unique",
+          "nullsNotDistinct": false,
+          "columns": ["email"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "game.auth_session": {
+      "name": "auth_session",
+      "schema": "game",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "client": {
+          "name": "client",
+          "type": "auth_client",
+          "typeSchema": "game",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "auth_session_user_id_idx": {
+          "name": "auth_session_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "auth_session_user_id_app_user_id_fk": {
+          "name": "auth_session_user_id_app_user_id_fk",
+          "tableFrom": "auth_session",
+          "tableTo": "app_user",
+          "schemaTo": "game",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "auth_session_token_hash_unique": {
+          "name": "auth_session_token_hash_unique",
+          "nullsNotDistinct": false,
+          "columns": ["token_hash"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.background": {
+      "name": "background",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'background'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "feat_id": {
+          "name": "feat_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "background_feat_id_feat_id_fk": {
+          "name": "background_feat_id_feat_id_fk",
+          "tableFrom": "background",
+          "tableTo": "feat",
+          "schemaTo": "rules",
+          "columnsFrom": ["feat_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "background_kind_id_rule_entry_kind_id_fk": {
+          "name": "background_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "background",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.class_spell": {
+      "name": "class_spell",
+      "schema": "rules",
+      "columns": {
+        "class_id": {
+          "name": "class_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spell_id": {
+          "name": "spell_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "class_spell_spell_id_idx": {
+          "name": "class_spell_spell_id_idx",
+          "columns": [
+            {
+              "expression": "spell_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "class_spell_class_id_class_id_fk": {
+          "name": "class_spell_class_id_class_id_fk",
+          "tableFrom": "class_spell",
+          "tableTo": "class",
+          "schemaTo": "rules",
+          "columnsFrom": ["class_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "class_spell_spell_id_spell_id_fk": {
+          "name": "class_spell_spell_id_spell_id_fk",
+          "tableFrom": "class_spell",
+          "tableTo": "spell",
+          "schemaTo": "rules",
+          "columnsFrom": ["spell_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "class_spell_class_id_spell_id_pk": {
+          "name": "class_spell_class_id_spell_id_pk",
+          "columns": ["class_id", "spell_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.condition": {
+      "name": "condition",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'condition'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "condition_kind_id_rule_entry_kind_id_fk": {
+          "name": "condition_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "condition",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.feat": {
+      "name": "feat",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'feat'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "category": {
+          "name": "category",
+          "type": "feat_category",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prerequisite": {
+          "name": "prerequisite",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "feat_kind_id_rule_entry_kind_id_fk": {
+          "name": "feat_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "feat",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.import_version": {
+      "name": "import_version",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "document_key": {
+          "name": "document_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cache_hash": {
+          "name": "cache_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fetched_at": {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "import_status",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "counts": {
+          "name": "counts",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.item": {
+      "name": "item",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'item'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "category": {
+          "name": "category",
+          "type": "item_category",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rarity": {
+          "name": "rarity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "weight_lb": {
+          "name": "weight_lb",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost_cp": {
+          "name": "cost_cp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "requires_attunement": {
+          "name": "requires_attunement",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "item_category_idx": {
+          "name": "item_category_idx",
+          "columns": [
+            {
+              "expression": "category",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "item_kind_id_rule_entry_kind_id_fk": {
+          "name": "item_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "item",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.monster": {
+      "name": "monster",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'monster'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "creature_type": {
+          "name": "creature_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size": {
+          "name": "size",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "challenge_rating": {
+          "name": "challenge_rating",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "xp": {
+          "name": "xp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "monster_search_idx": {
+          "name": "monster_search_idx",
+          "columns": [
+            {
+              "expression": "creature_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "challenge_rating",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "size",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "monster_kind_id_rule_entry_kind_id_fk": {
+          "name": "monster_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "monster",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.class": {
+      "name": "class",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'class'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "hit_die": {
+          "name": "hit_die",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spellcasting_ability": {
+          "name": "spellcasting_ability",
+          "type": "ability",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "class_kind_id_rule_entry_kind_id_fk": {
+          "name": "class_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "class",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.rule_entry": {
+      "name": "rule_entry",
+      "schema": "rules",
+      "columns": {
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "import_id": {
+          "name": "import_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "review": {
+          "name": "review",
+          "type": "review_status",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'auto'"
+        },
+        "source_hash": {
+          "name": "source_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rule_entry_import_id_import_version_id_fk": {
+          "name": "rule_entry_import_id_import_version_id_fk",
+          "tableFrom": "rule_entry",
+          "tableTo": "import_version",
+          "schemaTo": "rules",
+          "columnsFrom": ["import_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rule_entry_kind_id_pk": {
+          "name": "rule_entry_kind_id_pk",
+          "columns": ["kind", "id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.rule_text": {
+      "name": "rule_text",
+      "schema": "rules",
+      "columns": {
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_id": {
+          "name": "entry_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lang": {
+          "name": "lang",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "extra": {
+          "name": "extra",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "rule_text_name_trgm_idx": {
+          "name": "rule_text_name_trgm_idx",
+          "columns": [
+            {
+              "expression": "\"name\" gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "rule_text_lang_idx": {
+          "name": "rule_text_lang_idx",
+          "columns": [
+            {
+              "expression": "lang",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rule_text_kind_entry_id_rule_entry_kind_id_fk": {
+          "name": "rule_text_kind_entry_id_rule_entry_kind_id_fk",
+          "tableFrom": "rule_text",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "entry_id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rule_text_kind_entry_id_lang_pk": {
+          "name": "rule_text_kind_entry_id_lang_pk",
+          "columns": ["kind", "entry_id", "lang"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.species": {
+      "name": "species",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'species'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "speed_ft": {
+          "name": "speed_ft",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "species_kind_id_rule_entry_kind_id_fk": {
+          "name": "species_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "species",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.spell": {
+      "name": "spell",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'spell'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "level": {
+          "name": "level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "school": {
+          "name": "school",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ritual": {
+          "name": "ritual",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "concentration": {
+          "name": "concentration",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "spell_level_idx": {
+          "name": "spell_level_idx",
+          "columns": [
+            {
+              "expression": "level",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "spell_kind_id_rule_entry_kind_id_fk": {
+          "name": "spell_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "spell",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.subclass": {
+      "name": "subclass",
+      "schema": "rules",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rule_kind",
+          "typeSchema": "rules",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'subclass'::rules.rule_kind",
+            "type": "stored"
+          }
+        },
+        "class_id": {
+          "name": "class_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "level": {
+          "name": "level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "subclass_class_id_idx": {
+          "name": "subclass_class_id_idx",
+          "columns": [
+            {
+              "expression": "class_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "subclass_class_id_class_id_fk": {
+          "name": "subclass_class_id_class_id_fk",
+          "tableFrom": "subclass",
+          "tableTo": "class",
+          "schemaTo": "rules",
+          "columnsFrom": ["class_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "subclass_kind_id_rule_entry_kind_id_fk": {
+          "name": "subclass_kind_id_rule_entry_kind_id_fk",
+          "tableFrom": "subclass",
+          "tableTo": "rule_entry",
+          "schemaTo": "rules",
+          "columnsFrom": ["kind", "id"],
+          "columnsTo": ["kind", "id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "game.user_role": {
+      "name": "user_role",
+      "schema": "game",
+      "values": ["admin", "user"]
+    },
+    "game.auth_client": {
+      "name": "auth_client",
+      "schema": "game",
+      "values": ["web", "mobile"]
+    },
+    "rules.ability": {
+      "name": "ability",
+      "schema": "rules",
+      "values": ["STR", "DEX", "CON", "INT", "WIS", "CHA"]
+    },
+    "rules.feat_category": {
+      "name": "feat_category",
+      "schema": "rules",
+      "values": ["origin", "general", "fightingStyle", "epicBoon"]
+    },
+    "rules.import_status": {
+      "name": "import_status",
+      "schema": "rules",
+      "values": ["running", "succeeded", "failed"]
+    },
+    "rules.item_category": {
+      "name": "item_category",
+      "schema": "rules",
+      "values": ["weapon", "armor", "gear", "tool", "mount", "vehicle", "magicItem"]
+    },
+    "rules.review_status": {
+      "name": "review_status",
+      "schema": "rules",
+      "values": ["auto", "checked"]
+    },
+    "rules.rule_kind": {
+      "name": "rule_kind",
+      "schema": "rules",
+      "values": [
+        "species",
+        "class",
+        "subclass",
+        "background",
+        "feat",
+        "spell",
+        "item",
+        "monster",
+        "condition"
+      ]
+    }
+  },
+  "schemas": {
+    "game": "game",
+    "rules": "rules"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

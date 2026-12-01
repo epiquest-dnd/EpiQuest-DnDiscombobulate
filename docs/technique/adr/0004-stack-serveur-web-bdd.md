@@ -85,4 +85,6 @@ Justification :
 
 - PixiJS n'est pas accessible par nature : toute information de la carte doit exister dans la vue textuelle HTML (§03-A).
 - Le thème PrimeVue doit respecter les contrastes de la charte (≥ 4,5:1).
+
+> **Mise à jour du 1er déc. 2026** : PrimeVue est **figé en 4.x** (`primevue` 4.5.5, `@primeuix/themes` 2.0.3, licence MIT). Depuis la version 5 (juillet 2026), PrimeVue est distribué sous la « PrimeUI License » : bibliothèque compilée, clé de licence obligatoire (sinon une notice s'affiche dans la page), interdiction de la redistribuer. C'est incompatible avec notre licence AGPL-3.0 et un dépôt public. **Ne pas passer en 5.x** ; si la 4.x ne suffit plus, revoir le choix de bibliothèque (Reka UI est l'alternative libre la plus proche).
 - Hébergement gratuit d'un serveur Node.js et d'une base PostgreSQL : à trancher dans ADR-0007.

@@ -1,0 +1,251 @@
+# Intégration continue (issues #17, #18, #22 et #23).
+#
+# À chaque PR vers dev ou main, et à chaque push sur ces branches : lint, formatage, types, tests, tests de bout en bout
+# avec audit d'accessibilité, application mobile (tests, Lint, APK), build du web et de l'image Docker.
+# Ces vérifications sont obligatoires pour merger (rulesets de dev et main).
+# Sur un push vers dev ou main, le job `deploy` met ensuite à jour la préproduction ou la production (#19).
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Seules les PR annulent leur exécution précédente : un push sur dev ou main va toujours au bout.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # Les hooks Git sont inutiles en CI.
+  HUSKY: '0'
+
+jobs:
+  checks:
+    name: Lint, tests et build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Base des tests du serveur (#22), même image que compose.dev.yaml.
+    # Jetable : identifiants sans valeur hors de la CI.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: epiquest
+          POSTGRES_PASSWORD: epiquest
+          POSTGRES_DB: epiquest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U epiquest -d epiquest"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatage
+        run: npm run format:check
+
+      - name: Types et tests
+        run: npm test
+        env:
+          # Créée et migrée par apps/server/src/test/global-setup.ts.
+          TEST_DATABASE_URL: postgres://epiquest:epiquest@localhost:5432/epiquest_test
+
+      - name: Build
+        run: npm run build
+
+  mobile:
+    name: Application mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # SDK Android déjà présent sur le runner ; Gradle installe la plateforme manquante (API 37.2).
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Tests, accessibilité (Compose) et Lint
+        run: ./gradlew check --console=plain
+
+      - name: APK de debug
+        run: ./gradlew :androidApp:assembleDebug --console=plain
+
+      - name: APK installable
+        uses: actions/upload-artifact@v4
+        with:
+          name: epiquest-debug-apk
+          path: apps/mobile/androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-reports
+          path: |
+            apps/mobile/androidApp/build/reports/
+            apps/mobile/shared/build/reports/
+          retention-days: 7
+
+  e2e:
+    name: Tests de bout en bout et accessibilité
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Le site construit et l'API tournent ensemble, sur une base dédiée (e2e/global-setup.ts).
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: epiquest
+          POSTGRES_PASSWORD: epiquest
+          POSTGRES_DB: epiquest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U epiquest -d epiquest"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Navigateur de test
+        run: npx playwright install --with-deps chromium
+
+      - name: Parcours et audit axe (WCAG 2.2 AA)
+        run: npm run test:e2e
+        env:
+          E2E_DATABASE_URL: postgres://epiquest:epiquest@localhost:5432/epiquest_e2e
+
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build de l'image (sans publication)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Vérification des fichiers Compose
+        run: |
+          POSTGRES_PASSWORD=ci docker compose config --quiet
+          POSTGRES_PASSWORD=ci POSTGRES_PREPROD_PASSWORD=ci SITE_ADDRESS=127.0.0.1 \
+            docker compose -f compose.yaml -f deploy/compose.vps.yaml config --quiet
+
+  # Déploiement continu (issue #19, ADR-0007, docs/technique/exploitation.md §5).
+  # Après une CI verte : main → production, dev → préproduction, sur le même VPS.
+  # Lancement manuel (onglet Actions ou `gh workflow run ci.yml --ref <branche>`) : n'importe quelle
+  # branche → préproduction, pour l'essayer avant la PR. Seul main déploie la production.
+  deploy:
+    name: Déploiement
+    needs: [checks, docker]
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'dev'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'preproduction' }}
+      url: ${{ github.ref_name == 'main' && 'https://159.173.138.75' || 'https://159.173.138.75:8443' }}
+    # Un seul déploiement à la fois par environnement, et jamais interrompu en cours de route.
+    concurrency:
+      group: deploy-${{ github.ref_name == 'main' && 'production' || 'preproduction' }}
+      cancel-in-progress: false
+    env:
+      IMAGE: ghcr.io/epiquest-dnd/epiquest-dndiscombobulate
+      TARGET: ${{ github.ref_name == 'main' && 'production' || 'preproduction' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Tag mobile (main ou dev), suivi par le VPS, et tag fixe par commit pour revenir en arrière.
+      # Une autre branche lancée à la main publie sous `dev` : c'est l'image que suit la préproduction.
+      - name: Publication de l'image sur GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.ref_name == 'main' && 'main' || 'dev' }}
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Clé SSH de déploiement
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Déploiement sur le VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ssh "deploy@$VPS_HOST" 'mkdir -p /srv/epiquest/incoming'
+          scp compose.yaml deploy/compose.vps.yaml deploy/Caddyfile.vps deploy/deploy.sh \
+            "deploy@$VPS_HOST:/srv/epiquest/incoming/"
+          # Le jeton passe par l'entrée standard : il n'apparaît ni dans la commande ni dans les journaux du VPS.
+          printf '%s' "$GHCR_TOKEN" | ssh "deploy@$VPS_HOST" "bash /srv/epiquest/incoming/deploy.sh $TARGET"

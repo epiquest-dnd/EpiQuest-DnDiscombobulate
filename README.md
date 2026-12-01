@@ -1,5 +1,7 @@
 # EpiQuest
 
+[![CI](https://github.com/epiquest-dnd/EpiQuest-DnDiscombobulate/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/epiquest-dnd/EpiQuest-DnDiscombobulate/actions/workflows/ci.yml)
+
 Table de jeu de rôle virtuelle pour la 5e édition, à utiliser autour d'une vraie table. Le maître du jeu pilote la partie sur son écran, et une vue joueurs affichée sur un second écran montre uniquement ce que les personnages peuvent voir.
 
 > Projet en cours de cadrage : le produit n'existe pas encore. Les sections ci-dessous seront complétées au fil des milestones.
@@ -8,9 +10,20 @@ Table de jeu de rôle virtuelle pour la 5e édition, à utiliser autour d'une vr
 
 _À compléter : fonctionnalités principales et captures d'écran._
 
+## En ligne
+
+| Environnement | URL | Mis à jour |
+|---|---|---|
+| Production | https://159.173.138.75 | à chaque release mergée sur `main` |
+| Préproduction | https://159.173.138.75:8443 | à chaque merge sur `dev` |
+
+Déploiement continu et exploitation du serveur : [exploitation.md](docs/technique/exploitation.md#5-déploiement-continu).
+
 ## Prérequis
 
 - Node.js 22.22.2 ou plus récent en 22.x (voir `.nvmrc`) et npm 10.
+- Docker avec le plugin Compose, pour lancer le produit complet.
+- Pour l'application mobile : un JDK 21 ou 25 et le SDK Android (voir [mobile.md](docs/technique/mobile.md)).
 
 Stack et justifications : [ADR-0004](docs/technique/adr/0004-stack-serveur-web-bdd.md).
 
@@ -31,22 +44,44 @@ npm run dev:server   # API sur http://localhost:3000
 npm run dev:web      # site sur http://localhost:5173
 ```
 
-_À compléter (#18) : lancement du produit complet avec la base de données et la campagne de démonstration._
+Produit complet (base de données, serveur, site et reverse proxy), avec Docker :
+
+```sh
+cp .env.example .env
+docker compose up --build   # site sur http://localhost
+```
+
+Données de règles du SRD 5.2, depuis le cache du dépôt (une fois la base migrée avec `npm run db:migrate`) :
+
+```sh
+npm run srd:import
+```
+
+Détails : [données de règles](docs/technique/donnees-de-regles.md).
+
+Application Android sur un émulateur, reliée à l'API locale : [mobile.md](docs/technique/mobile.md#4-lancer-sur-un-émulateur).
+
+_À compléter (#18) : installation en une commande et chargement de la campagne de démonstration._
 
 ## Tests
 
 ```sh
-npm test
+npm test             # types + tous les tests
+npm run lint         # ESLint (dont l'accessibilité des composants Vue)
+npm run format       # reformate le code avec Prettier
+npm run check        # lint + formatage + tests, comme la CI
 ```
 
-Vérifie les types puis lance tous les tests du serveur, du web et du moteur de règles. Les tests de l'application mobile y seront ajoutés avec son squelette (#23).
+La CI (GitHub Actions) lance ces vérifications, le build du web et celui de l'image Docker à chaque PR. Un hook de commit applique ESLint et Prettier aux fichiers modifiés et vérifie le format du message.
+
+Vérifie les types puis lance tous les tests du serveur, du web et du moteur de règles. L'application mobile a ses propres tests, lancés par Gradle depuis `apps/mobile` : `./gradlew check` ([mobile.md](docs/technique/mobile.md)).
 
 ## Arborescence
 
 ```
 apps/server/            API Express
 apps/web/               interface Vue
-apps/mobile/            application Android en Kotlin Multiplatform (à venir)
+apps/mobile/            application Android en Kotlin Multiplatform
 packages/rules-engine/  moteur de règles, isolé du serveur et de la base
 packages/shared/        types partagés entre serveur et web
 docs/                   documentation du projet, technique et utilisateur
@@ -68,7 +103,7 @@ Conformément à la charte IA du groupe IONIS, cette section déclare les outils
 
 | Outil | Usage |
 |---|---|
-| Claude Code | Documentation : rédaction des fichiers du dépôt, des modèles de contribution et des ADR ; comparatif des API du SRD (Open5e, D&D 5e API) ; code : initialisation du monorepo |
+| Claude Code | Documentation : rédaction des fichiers du dépôt, des modèles de contribution et des ADR ; comparatif des API du SRD (Open5e, D&D 5e API) ; code : initialisation du monorepo, relecture du module de comptes, thème PrimeVue, composants et pages d'authentification du web, design system web (jetons, page de démonstration, corrections d'accessibilité des composants PrimeVue), routes mobiles du serveur, application Android (projet Kotlin Multiplatform, client d'API, écran de connexion) ; tests : tests unitaires du web et du mobile, tests de bout en bout avec audit axe ; visuels : maquettes des pages de connexion et d'inscription |
 
 ## Licence
 

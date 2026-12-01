@@ -1,0 +1,52 @@
+{
+  "source": "open5e-v2",
+  "documentKey": "srd-2024",
+  "apiBase": "https://api.open5e.com/v2",
+  "fetchedAt": "2026-12-01T04:15:12.079Z",
+  "resources": {
+    "species": {
+      "count": 9,
+      "sha256": "67846c0d6a015714075b62d0cb98c5748259f4d3441709960dc8f04cb09154da"
+    },
+    "classes": {
+      "count": 24,
+      "sha256": "3c298490392cd6c248af48201aa649c44e7b64a6b9b8e03798b123cf3d6aa78b"
+    },
+    "backgrounds": {
+      "count": 4,
+      "sha256": "f5680ec373e42c2598eccda60832cc6ebd6e42ad39e70ecbd877f9a66654f19a"
+    },
+    "feats": {
+      "count": 17,
+      "sha256": "a9c9f5fff31a134314838f52748fb5e41dfc1a80f887586de98c366ccd04941d"
+    },
+    "spells": {
+      "count": 339,
+      "sha256": "302d7d18e93f5ac464b8129c0f60659ae2ab4ef04cd4d9985837a1de74ed849d"
+    },
+    "items": {
+      "count": 203,
+      "sha256": "8adddd9c90c8e66d6abe5c3a18a3dfca78ae48d215bf00af04811c347dc50b58"
+    },
+    "magicitems": {
+      "count": 760,
+      "sha256": "094ef776d936bfcbd2a94b0429e63098876df4267bbf2f8f01956e5bbe74557e"
+    },
+    "weapons": {
+      "count": 38,
+      "sha256": "3c473e4b7a3f87e49fb472bf3412ee8c9bb372540a83f3c8b877426dd9034ded"
+    },
+    "armor": {
+      "count": 13,
+      "sha256": "0d7797346587788353e729bb15b38415781f1a92a27d8a5f8a561a9b15f2bcd5"
+    },
+    "creatures": {
+      "count": 331,
+      "sha256": "0dd5da087826361f7f8a577f15f74be3d7a3e90a99ce9f879e980781576db5da"
+    },
+    "conditions": {
+      "count": 15,
+      "sha256": "142819fbafe1c4c664948531bb4ab0dadce1b7c9ba799b00a67fb8cde76047b0"
+    }
+  }
+}

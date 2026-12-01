@@ -1,0 +1,40 @@
+:root {
+  --eq-space-1: 4px;
+  --eq-space-2: 8px;
+  --eq-space-3: 12px;
+  --eq-space-4: 16px;
+  --eq-space-5: 24px;
+  --eq-space-6: 32px;
+  --eq-space-7: 48px;
+  --eq-space-8: 64px;
+
+  --eq-text-sm: 0.875rem;
+  --eq-text-md: 1rem;
+  --eq-text-lg: 1.125rem;
+  --eq-text-xl: 1.5rem;
+  --eq-text-2xl: 2rem;
+  --eq-text-3xl: 2.75rem;
+
+  --eq-leading-tight: 1.15;
+  --eq-leading-body: 1.55;
+
+  --eq-radius: 12px;
+  --eq-stroke: 2px;
+  --eq-target-min: 44px;
+  --eq-content-max: 1120px;
+
+  --eq-font-body: 'Inter Variable', system-ui, sans-serif;
+  --eq-font-display: 'Lora Variable', Georgia, serif;
+  --eq-font-dice: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

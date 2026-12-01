@@ -112,12 +112,14 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    DEV["Merge sur main"] --> CI["GitHub Actions<br/>lint, tests, build"]
+    DEV["Merge sur dev<br/>(préproduction)<br/>ou release sur main<br/>(production)"] --> CI["GitHub Actions<br/>lint, tests, build"]
     CI --> IMG["Image Docker<br/>publiée sur GHCR"]
     CI --> APK["APK Android<br/>artefact du pipeline"]
     IMG --> SSH["Connexion SSH<br/>au VPS"]
     SSH --> UP["docker compose pull + up -d<br/>migrations Drizzle<br/>réinitialisation de la démo"]
 ```
+
+`dev` déploie la préproduction et `main`, qui ne reçoit que les releases de fin de milestone, déploie la production ; les deux tournent sur le même VPS (organisation.md, § Branches).
 
 Le même fichier Docker Compose sert en local : c'est la version de secours si le VPS est indisponible le jour de la soutenance (ADR-0007).
 
@@ -136,6 +138,7 @@ Le même fichier Docker Compose sert en local : c'est la version de secours si l
 | Mobile | Kotlin Multiplatform, cible Android, client HTTP et WebSocket Ktor | [ADR-0002](adr/0002-mobile-kotlin-multiplatform.md) |
 | Hébergement | VPS OVH VPS-1, Docker Compose, Caddy (HTTPS) | [ADR-0007](adr/0007-hebergement-deploiement.md) |
 | Déploiement continu | GitHub Actions, images sur GHCR, déploiement par SSH | [ADR-0007](adr/0007-hebergement-deploiement.md) |
+| Organisation du serveur | Modules par domaine : routes, services, repositories (interface + Drizzle) | [ADR-0008](adr/0008-decoupage-du-serveur.md) (proposée) |
 
 ## 7. Arborescence du dépôt
 
@@ -144,7 +147,7 @@ Monorepo avec les workspaces npm (issue #15). Le détail des commandes est dans 
 ```
 /
 ├── apps/
-│   ├── server/          Express : API, temps réel, dés, vision (importe le moteur)
+│   ├── server/          Express : API, temps réel, dés, vision, base (Drizzle), import du SRD (importe le moteur) ; modules découpés en routes, services, repositories (ADR-0008)
 │   ├── web/             Vue : vue MJ, vue de table, pages web
 │   └── mobile/          projet Kotlin Multiplatform, module shared + app Android (#23)
 ├── packages/
@@ -153,14 +156,15 @@ Monorepo avec les workspaces npm (issue #15). Le détail des commandes est dans 
 ├── data/
 │   ├── srd-cache/       réponses brutes de l'API Open5e, versionnées (#20)
 │   └── demo/            campagne de démonstration
-├── scripts/             import SRD, installation
+├── scripts/             installation
 ├── docs/
 ├── .github/             workflows, modèles d'issue et de PR
-├── docker-compose.yml   serveur, PostgreSQL, Caddy (#18)
+├── compose.yaml         serveur, PostgreSQL, Caddy (#18)
+├── compose.dev.yaml     PostgreSQL seul, pour le développement et les tests (#22)
 ├── Caddyfile
 └── README.md
 ```
 
-Seuls `apps/server`, `apps/web` et les deux paquets existent pour l'instant ; les autres dossiers arrivent avec les issues indiquées.
+Seuls `apps/server`, `apps/web`, `apps/mobile`, les deux paquets, `compose.yaml` et `compose.dev.yaml` existent pour l'instant ; les autres dossiers arrivent avec les issues indiquées.
 
 Le moteur est un paquet à part pour que son isolement soit garanti par la structure : son `package.json` ne déclare ni Express ni Drizzle, donc il ne peut pas les importer. Les paquets internes exposent directement leurs sources TypeScript : Node 22 les exécute sans compilation (suppression des types), et Vite les compile pour le web.
