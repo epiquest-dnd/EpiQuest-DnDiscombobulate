@@ -1,6 +1,41 @@
 {
   "app": {
     "title": "EpiQuest",
-    "tagline": "A virtual tabletop for 5th edition, played around a real table."
+    "tagline": "A virtual tabletop for 5th edition, played around a real table.",
+    "brand": "Discombobulate"
+  },
+  "auth": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "displayName": "Display name"
+    },
+    "login": {
+      "pageTitle": "Sign in",
+      "title": "Sign in to roll",
+      "tagline": "Pick up your campaign where the dice left it.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "noAccount": "New here?",
+      "createAccount": "Create an account"
+    },
+    "validation": {
+      "emailRequired": "Enter your email.",
+      "passwordRequired": "Enter your password."
+    },
+    "errorSummary": "{count} problem to fix | {count} problems to fix",
+    "invalidCredentials": "Email or password is incorrect.",
+    "invalidInput": "Check the highlighted fields.",
+    "weakPassword": "Use between {min} and {max} characters.",
+    "emailTaken": "An account already uses this email.",
+    "unauthenticated": "Sign in to continue."
+  },
+  "users": {
+    "notFound": "This account no longer exists."
+  },
+  "server": {
+    "notFound": "This page doesn't exist.",
+    "internalError": "Something went wrong on our side. Try again in a moment.",
+    "unreachable": "Can't reach the server. Check your connection and try again."
   }
 }
