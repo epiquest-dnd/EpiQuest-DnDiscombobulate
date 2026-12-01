@@ -2,8 +2,11 @@ package dev.epiquest.android
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,6 +29,14 @@ class MainActivity : ComponentActivity() {
                     },
                 )
                 val state by viewModel.state.collectAsStateWithLifecycle()
+                val localNetwork = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission(),
+                ) { viewModel.checkHealth() }
+                LaunchedEffect(Unit) {
+                    if (LocalNetwork.needsPermission(this@MainActivity, BuildConfig.API_BASE_URL)) {
+                        localNetwork.launch(LocalNetwork.PERMISSION)
+                    }
+                }
                 AuthScreen(
                     state = state,
                     onEmailChange = viewModel::onEmailChange,

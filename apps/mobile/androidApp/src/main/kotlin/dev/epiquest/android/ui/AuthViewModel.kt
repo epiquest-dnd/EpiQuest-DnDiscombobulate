@@ -1,5 +1,6 @@
 package dev.epiquest.android.ui
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.epiquest.shared.api.ApiException
@@ -13,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+private const val TAG = "EpiQuestAuth"
 
 enum class ApiStatus { Checking, Online, Offline }
 
@@ -67,6 +70,7 @@ class AuthViewModel(private val api: EpiQuestApi) : ViewModel() {
             } catch (error: ApiException) {
                 _state.update { it.copy(pending = false, formError = error.body) }
             } catch (error: Exception) {
+                Log.w(TAG, "Sign-in request failed", error)
                 _state.update { it.copy(pending = false, formError = Message(MessageCodes.SERVER_UNREACHABLE)) }
             }
         }
@@ -85,6 +89,7 @@ class AuthViewModel(private val api: EpiQuestApi) : ViewModel() {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
+            Log.w(TAG, "API request failed", error)
             null
         }
 }
