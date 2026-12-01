@@ -1,7 +1,9 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
 import { createApp } from '../../app.ts';
+import { auth_session } from '../../db/schema/index.ts';
 import { createTestDb, resetDb } from '../../test/db.ts';
 
 const { db, close } = createTestDb();
@@ -148,5 +150,68 @@ describe('session', () => {
       headers: { authorization: 'Bearer unknown-token' },
     });
     expect(unknown.status).toBe(401);
+  });
+});
+
+describe('routes mobiles', () => {
+  type MobileSessionBody = {
+    user: { email: string; displayName: string };
+    token: string;
+    expiresAt: string;
+  };
+
+  it('crée le compte et renvoie le jeton sans poser de cookie', async () => {
+    const res = await post('/api/auth/mobile/register', registration);
+
+    expect(res.status).toBe(201);
+    expect(res.headers.getSetCookie()).toEqual([]);
+    const body = (await res.json()) as MobileSessionBody;
+    expect(body.user).toMatchObject({ email: 'ana@example.com', displayName: 'Ana' });
+    expect(body.user).not.toHaveProperty('passwordHash');
+    expect(body.token).toMatch(/.{20,}/);
+    expect(Date.parse(body.expiresAt)).toBeGreaterThan(Date.now());
+  });
+
+  it("connecte un compte existant, ouvre une session de type mobile et l'utilise en Bearer", async () => {
+    await post('/api/auth/register', registration);
+
+    const res = await post('/api/auth/mobile/login', {
+      email: registration.email,
+      password: registration.password,
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.getSetCookie()).toEqual([]);
+    const { token } = (await res.json()) as MobileSessionBody;
+
+    const [session] = await db.select().from(auth_session).where(eq(auth_session.client, 'mobile'));
+    expect(session).toBeDefined();
+
+    const headers = { authorization: `Bearer ${token}` };
+    const me = await fetch(`${baseUrl}/api/users/me`, { headers });
+    expect(me.status).toBe(200);
+
+    const logout = await post('/api/auth/logout', undefined, headers);
+    expect(logout.status).toBe(204);
+    const after = await fetch(`${baseUrl}/api/users/me`, { headers });
+    expect(after.status).toBe(401);
+  });
+
+  it('renvoie les mêmes erreurs que les routes web', async () => {
+    await post('/api/auth/mobile/register', registration);
+
+    const taken = await post('/api/auth/mobile/register', registration);
+    expect(taken.status).toBe(409);
+    expect(await taken.json()).toEqual({ code: 'auth.emailTaken' });
+
+    const weak = await post('/api/auth/mobile/register', { ...registration, password: 'short' });
+    expect(weak.status).toBe(400);
+    expect(await weak.json()).toEqual({ code: 'auth.weakPassword', params: { min: 8, max: 128 } });
+
+    const wrong = await post('/api/auth/mobile/login', {
+      email: registration.email,
+      password: 'wrong password',
+    });
+    expect(wrong.status).toBe(401);
+    expect(await wrong.json()).toEqual({ code: 'auth.invalidCredentials' });
   });
 });

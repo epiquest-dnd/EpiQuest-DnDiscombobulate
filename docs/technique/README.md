@@ -13,7 +13,7 @@ Chaque rubrique est écrite au fil des issues par la personne qui code la partie
 | Dés | [des.md](des.md) | Analyseur v1 (#21) ; lancer (#26) et probabilités à écrire |
 | Cartes et vision | `cartes-et-vision.md` | À créer (M2-M3) |
 | Synchronisation des vues | `synchronisation.md` | À créer (M3) |
-| Application mobile | `mobile.md` | À créer (M1) |
+| Application mobile | [mobile.md](mobile.md) | Squelette Android, connexion à l'API (#23) |
 | Design system web (jetons, composants accessibles) | [design-system.md](design-system.md) | Base (#24) : couleurs AA, typographie, espacements, modale, onglets, listes |
 | Accessibilité (objectifs, outils, audit) | [accessibilite.md](accessibilite.md) | v1 |
 | Exploitation (CI/CD, perf, audit a11y) | [exploitation.md](exploitation.md) | Serveur configuré ; déploiement continu et sauvegardes à compléter (#19), mesures en M5 |

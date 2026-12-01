@@ -1,7 +1,7 @@
-# Intégration continue (issues #17, #18 et #22).
+# Intégration continue (issues #17, #18, #22 et #23).
 #
 # À chaque PR vers dev ou main, et à chaque push sur ces branches : lint, formatage, types, tests, tests de bout en bout
-# avec audit d'accessibilité, build du web et de l'image Docker.
+# avec audit d'accessibilité, application mobile (tests, Lint, APK), build du web et de l'image Docker.
 # Ces vérifications sont obligatoires pour merger (rulesets de dev et main).
 # Sur un push vers dev ou main, le job `deploy` met ensuite à jour la préproduction ou la production (#19).
 name: CI
@@ -70,6 +70,47 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  mobile:
+    name: Application mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # SDK Android déjà présent sur le runner ; Gradle installe la plateforme manquante (API 37.2).
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Tests, accessibilité (Compose) et Lint
+        run: ./gradlew check --console=plain
+
+      - name: APK de debug
+        run: ./gradlew :androidApp:assembleDebug --console=plain
+
+      - name: APK installable
+        uses: actions/upload-artifact@v4
+        with:
+          name: epiquest-debug-apk
+          path: apps/mobile/androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-reports
+          path: |
+            apps/mobile/androidApp/build/reports/
+            apps/mobile/shared/build/reports/
+          retention-days: 7
 
   e2e:
     name: Tests de bout en bout et accessibilité

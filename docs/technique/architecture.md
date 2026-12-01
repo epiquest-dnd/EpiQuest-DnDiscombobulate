@@ -165,6 +165,6 @@ Monorepo avec les workspaces npm (issue #15). Le détail des commandes est dans 
 └── README.md
 ```
 
-Seuls `apps/server`, `apps/web`, les deux paquets, `compose.yaml` et `compose.dev.yaml` existent pour l'instant ; les autres dossiers arrivent avec les issues indiquées.
+Seuls `apps/server`, `apps/web`, `apps/mobile`, les deux paquets, `compose.yaml` et `compose.dev.yaml` existent pour l'instant ; les autres dossiers arrivent avec les issues indiquées.
 
 Le moteur est un paquet à part pour que son isolement soit garanti par la structure : son `package.json` ne déclare ni Express ni Drizzle, donc il ne peut pas les importer. Les paquets internes exposent directement leurs sources TypeScript : Node 22 les exécute sans compilation (suppression des types), et Vite les compile pour le web.

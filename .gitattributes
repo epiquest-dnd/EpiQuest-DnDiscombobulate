@@ -1,7 +1,11 @@
 # Fins de ligne LF partout, quel que soit le système : Prettier les vérifie en CI.
 * text=auto eol=lf
 
+# Scripts Windows (gradlew.bat) : CRLF, sinon cmd.exe peut mal les lire.
+*.bat text eol=crlf
+
 *.png binary
 *.jpg binary
 *.ico binary
 *.woff2 binary
+*.jar binary
