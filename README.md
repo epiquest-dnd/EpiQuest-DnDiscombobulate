@@ -23,6 +23,7 @@ Déploiement continu et exploitation du serveur : [exploitation.md](docs/techniq
 
 - Node.js 22.22.2 ou plus récent en 22.x (voir `.nvmrc`) et npm 10.
 - Docker avec le plugin Compose, pour lancer le produit complet.
+- Pour l'application mobile : un JDK 21 ou 25 et le SDK Android (voir [mobile.md](docs/technique/mobile.md)).
 
 Stack et justifications : [ADR-0004](docs/technique/adr/0004-stack-serveur-web-bdd.md).
 
@@ -58,6 +59,8 @@ npm run srd:import
 
 Détails : [données de règles](docs/technique/donnees-de-regles.md).
 
+Application Android sur un émulateur, reliée à l'API locale : [mobile.md](docs/technique/mobile.md#4-lancer-sur-un-émulateur).
+
 _À compléter (#18) : installation en une commande et chargement de la campagne de démonstration._
 
 ## Tests
@@ -71,14 +74,14 @@ npm run check        # lint + formatage + tests, comme la CI
 
 La CI (GitHub Actions) lance ces vérifications, le build du web et celui de l'image Docker à chaque PR. Un hook de commit applique ESLint et Prettier aux fichiers modifiés et vérifie le format du message.
 
-Vérifie les types puis lance tous les tests du serveur, du web et du moteur de règles. Les tests de l'application mobile y seront ajoutés avec son squelette (#23).
+Vérifie les types puis lance tous les tests du serveur, du web et du moteur de règles. L'application mobile a ses propres tests, lancés par Gradle depuis `apps/mobile` : `./gradlew check` ([mobile.md](docs/technique/mobile.md)).
 
 ## Arborescence
 
 ```
 apps/server/            API Express
 apps/web/               interface Vue
-apps/mobile/            application Android en Kotlin Multiplatform (à venir)
+apps/mobile/            application Android en Kotlin Multiplatform
 packages/rules-engine/  moteur de règles, isolé du serveur et de la base
 packages/shared/        types partagés entre serveur et web
 docs/                   documentation du projet, technique et utilisateur
