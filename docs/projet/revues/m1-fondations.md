@@ -1,6 +1,6 @@
 # Revue du milestone M1 · Fondations
 
-> Démo interne et rétro de fin de milestone ([organisation.md](../organisation.md#3-rituels)). Les faits ci-dessous sont tirés de GitHub au 1er décembre 2026 ; les sections marquées **à compléter en réunion** sont remplies ensemble.
+> Démo interne et rétro de fin de milestone ([organisation.md](../organisation.md#3-rituels)). Les faits ci-dessous sont tirés de GitHub au 1er décembre 2026. Démo et rétro faites en équipe le 1er décembre 2026.
 
 ## 1. En bref
 
@@ -71,7 +71,7 @@ Le milestone est complet : modèle de données, monorepo, CI, Docker, import du 
 
 ## 6. Rétro : garder, arrêter, essayer
 
-**À compléter en réunion.** Propositions issues des faits ci-dessus, à valider ou rejeter :
+**Validée en équipe le 1er décembre 2026** : toute l'équipe est d'accord avec chacun des points ci-dessous. Ils s'appliquent dès le M2 ; on vérifie à la rétro du M2 qu'ils ont été tenus.
 
 **Garder**
 
@@ -92,7 +92,9 @@ Le milestone est complet : modèle de données, monorepo, CI, Docker, import du 
 
 | Garder | Arrêter | Essayer |
 |---|---|---|
-| | | |
+| Tests de bout en bout avec audit axe | PR qui dépend d'une autre PR ouverte | Relire et merger sous 24 h |
+| Checks obligatoires en CI et relecture de chaque PR | Issue fermée depuis le tableau sans PR reliée | Répartir les issues du M2 au planning entre les trois membres |
+| | Merges regroupés en fin de milestone | Vérifier licence et API avant une montée de version majeure |
 
 ## 7. Dettes et points ouverts
 
