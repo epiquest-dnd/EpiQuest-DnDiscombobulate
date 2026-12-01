@@ -38,10 +38,11 @@ Les tests du serveur qui utilisent la base passent par `src/test/db.ts` : `creat
 
 ## 3. Lancer en développement
 
-Une première fois, appliquer les migrations à la base de développement :
+Une première fois, appliquer les migrations à la base de développement, puis y importer le SRD :
 
 ```sh
 npm run db:migrate
+npm run srd:import   # données de règles du SRD 5.2, depuis le cache du dépôt (docs/technique/donnees-de-regles.md)
 ```
 
 Puis, dans deux terminaux :

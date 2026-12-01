@@ -8,3 +8,7 @@ coverage/
 
 # Données du backlog, produites par un script
 setup/
+
+# Cache du SRD (ADR-0006) : réponses brutes d'Open5e, vérifiées par empreinte SHA-256.
+# Les reformater changerait leur empreinte.
+apps/server/srd/
