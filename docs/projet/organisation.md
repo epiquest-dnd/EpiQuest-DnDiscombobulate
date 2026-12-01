@@ -47,7 +47,7 @@ Règles communes :
 
 | Quand | Quoi | Durée |
 |---|---|---|
-| Début de milestone | **Planning** : on relit les issues du milestone, on ajuste tailles et priorités, on découpe les tâches trop grosses | 1 h |
+| Début de milestone | **Planning** : on relit les issues du milestone, on ajuste tailles et priorités, on découpe les tâches trop grosses, et **chaque membre repart avec des issues** du milestone | 1 h |
 | Chaque jour ouvré | **Point asynchrone** sur le canal d'équipe : fait hier / prévu aujourd'hui / bloqué par | 2 min |
 | Fin de milestone | **Démo interne** sur l'environnement en ligne + **rétro** (garder / arrêter / essayer) + tag de version | 1 h |
 
@@ -55,9 +55,13 @@ Règles communes :
 
 1. Toute tâche est une **issue** avec un responsable, des labels (type, domaine, taille) et un milestone.
 2. On passe l'issue en « En cours » dans le tableau et on crée une branche depuis `dev`.
-3. On ouvre une **pull request vers `dev`** reliée à l'issue (`Closes #42`) dès que possible (en brouillon si besoin).
-4. CI verte + **1 approbation** d'un autre membre → merge en **squash**. La branche est supprimée.
+3. On ouvre une **pull request vers `dev`** reliée à l'issue (`Closes #42`) dès que possible (en brouillon si besoin). Une PR ne s'appuie **jamais sur une autre PR encore ouverte** : on attend que la première soit mergée dans `dev`.
+4. CI verte + **1 approbation** d'un autre membre → merge en **squash**. La branche est supprimée. La relecture se fait **au plus tard 24 h** après l'ouverture de la PR (ou sa sortie de brouillon), et on merge dès que c'est approuvé, sans attendre la fin du milestone.
 5. Le merge sur `dev` met à jour la **préproduction** ; le merge d'une release sur `main` met à jour la **production**.
+6. Une issue n'est fermée **que par le merge de sa PR** (`Closes #42`), jamais à la main depuis le tableau : sinon on ne retrouve plus ce qui l'a livrée.
+7. Avant une **montée de version majeure** d'une dépendance, on vérifie sa licence et ses changements d'API (PrimeVue 5 est passé sous une licence incompatible avec l'AGPL).
+
+Les règles 3, 4, 6 et 7 et la répartition au planning viennent de la [rétro du M1](revues/m1-fondations.md#6-rétro--garder-arrêter-essayer).
 
 ### Branches
 
