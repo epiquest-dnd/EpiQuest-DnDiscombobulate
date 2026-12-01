@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+## [0.1.0] - 2026-12-01
+
+Milestone M1 · Fondations ([revue](docs/projet/revues/m1-fondations.md)).
+
 ### Ajouté
 
 - Données de règles du SRD 5.2 dans la base : 9 espèces, 12 classes et leurs sous-classes, 4 historiques, 17 dons, 339 sorts, 963 objets, 331 monstres et les 15 états, importés depuis Open5e et mis à jour à chaque déploiement.
@@ -14,3 +18,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Application Android (Kotlin Multiplatform, Jetpack Compose) : état du serveur et connexion avec un compte existant.
 - Produit en ligne : production sur https://159.173.138.75 (suit `main`) et préproduction sur https://159.173.138.75:8443 (suit `dev`), mises à jour automatiquement après chaque merge.
 - Pages web de connexion et d'inscription aux couleurs de la charte Discombobulate, avec erreurs annoncées aux lecteurs d'écran, et page d'accueil provisoire avec déconnexion.
+
+[Non publié]: https://github.com/epiquest-dnd/EpiQuest-DnDiscombobulate/compare/v0.1.0...dev
+[0.1.0]: https://github.com/epiquest-dnd/EpiQuest-DnDiscombobulate/releases/tag/v0.1.0
