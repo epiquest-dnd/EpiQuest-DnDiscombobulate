@@ -50,7 +50,7 @@ export default tseslint.config(
     rules: { 'vue/multi-word-component-names': 'off' },
   },
   {
-    files: ['apps/server/**', 'packages/**', '*.config.{js,ts}'],
+    files: ['apps/server/**', 'packages/**', 'e2e/**', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
   {
