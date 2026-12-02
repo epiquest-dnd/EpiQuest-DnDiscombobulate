@@ -6,6 +6,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Ajouté
+
+- Campagnes : créer une campagne dont on devient le MJ, inviter des joueurs avec un code ou un lien valable 7 jours, rejoindre une campagne, voir ses membres. Seuls les membres voient une campagne, et seul le MJ peut la modifier ou gérer les invitations.
+
+### Corrigé
+
+- Un visiteur qui crée son compte depuis la page de connexion revient sur la page qu'il avait demandée.
+
 ## [0.1.0] - 2026-12-01
 
 Milestone M1 · Fondations ([revue](docs/projet/revues/m1-fondations.md)).
