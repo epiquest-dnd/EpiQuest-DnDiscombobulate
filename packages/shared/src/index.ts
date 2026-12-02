@@ -1,5 +1,7 @@
 export { messageSchema } from './message.ts';
 export type { Message } from './message.ts';
+export { apiErrorSchema, fieldErrorSchema } from './api-error.ts';
+export type { ApiErrorBody, FieldError } from './api-error.ts';
 export {
   DISPLAY_NAME_MAX_LENGTH,
   loginInputSchema,

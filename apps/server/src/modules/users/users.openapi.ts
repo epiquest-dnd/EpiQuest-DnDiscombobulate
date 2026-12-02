@@ -1,6 +1,6 @@
 import { userSchema } from '@epiquest/shared';
 import type { ZodOpenApiPathsObject } from 'zod-openapi';
-import { messageResponse, requiresSession } from '../../http/openapi.ts';
+import { errorResponse, requiresSession } from '../../http/openapi.ts';
 
 export const usersPaths: ZodOpenApiPathsObject = {
   '/me': {
@@ -13,8 +13,8 @@ export const usersPaths: ZodOpenApiPathsObject = {
           description: 'Profil, sans le hash du mot de passe.',
           content: { 'application/json': { schema: userSchema } },
         },
-        '401': messageResponse('`auth.unauthenticated`.'),
-        '404': messageResponse('`users.notFound`.'),
+        '401': errorResponse('`auth.unauthenticated`.'),
+        '404': errorResponse('`users.notFound`.'),
       },
     },
   },

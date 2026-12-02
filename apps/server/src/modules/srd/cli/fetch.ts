@@ -1,6 +1,7 @@
 // `npm run srd:fetch` : télécharge le SRD 5.2 depuis Open5e et remplace le cache versionné.
 // À lancer à la main pour mettre à jour les données, puis committer le cache (ADR-0006).
 // L'import (`npm run srd:import`) n'utilise que ce cache.
+import { createLogger, loggerConfigFromEnv } from '../../../logger.ts';
 import { fetchResource } from '../open5e.client.ts';
 import {
   DEFAULT_CACHE_DIR,
@@ -11,7 +12,8 @@ import {
 } from '../srd.cache.ts';
 
 const fetchedAt = new Date().toISOString();
-const log = (message: string) => console.log(`[srd:fetch] ${message}`);
+const logger = createLogger(loggerConfigFromEnv()).child({ task: 'srd:fetch' });
+const log = (message: string) => logger.info(message);
 
 // Deux ressources à la fois : l'API est lente, inutile de la surcharger.
 const queue = [...RESOURCES];

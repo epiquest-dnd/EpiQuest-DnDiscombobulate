@@ -1,5 +1,5 @@
 import type { Request, RequestHandler } from 'express';
-import type { Message } from '@epiquest/shared';
+import { HttpError } from '../../http/http-error.ts';
 import type { AuthService } from './auth.service.ts';
 
 export const SESSION_COOKIE = 'session';
@@ -22,9 +22,7 @@ export function requireAuth(authService: AuthService): RequestHandler {
     const token = readToken(req);
     const session = token ? await authService.authenticate(token) : null;
     if (!session) {
-      const body: Message = { code: 'auth.unauthenticated' };
-      res.status(401).json(body);
-      return;
+      throw new HttpError(401, 'auth.unauthenticated', 'Missing, invalid or expired session');
     }
 
     res.locals.sessionId = session.sessionId;

@@ -5,7 +5,7 @@ import {
   userSchema,
 } from '@epiquest/shared';
 import type { ZodOpenApiPathsObject } from 'zod-openapi';
-import { messageResponse, requiresSession } from '../../http/openapi.ts';
+import { errorResponse, requiresSession } from '../../http/openapi.ts';
 
 const sessionOpened = {
   content: { 'application/json': { schema: userSchema } },
@@ -29,10 +29,10 @@ export const authPaths: ZodOpenApiPathsObject = {
       requestBody: { content: { 'application/json': { schema: registerInputSchema } } },
       responses: {
         '201': { description: 'Compte créé, session ouverte.', ...sessionOpened },
-        '400': messageResponse(
+        '400': errorResponse(
           '`auth.invalidInput`, ou `auth.weakPassword` avec `params: { min, max }`.',
         ),
-        '409': messageResponse('`auth.emailTaken`.'),
+        '409': errorResponse('`auth.emailTaken`.'),
       },
     },
   },
@@ -43,8 +43,8 @@ export const authPaths: ZodOpenApiPathsObject = {
       requestBody: { content: { 'application/json': { schema: loginInputSchema } } },
       responses: {
         '200': { description: 'Session ouverte.', ...sessionOpened },
-        '400': messageResponse('`auth.invalidInput`.'),
-        '401': messageResponse(
+        '400': errorResponse('`auth.invalidInput`.'),
+        '401': errorResponse(
           '`auth.invalidCredentials` : email inconnu ou mauvais mot de passe, sans distinction.',
         ),
       },
@@ -59,10 +59,10 @@ export const authPaths: ZodOpenApiPathsObject = {
       requestBody: { content: { 'application/json': { schema: registerInputSchema } } },
       responses: {
         '201': { description: 'Compte créé, session mobile ouverte.', ...mobileSessionOpened },
-        '400': messageResponse(
+        '400': errorResponse(
           '`auth.invalidInput`, ou `auth.weakPassword` avec `params: { min, max }`.',
         ),
-        '409': messageResponse('`auth.emailTaken`.'),
+        '409': errorResponse('`auth.emailTaken`.'),
       },
     },
   },
@@ -75,8 +75,8 @@ export const authPaths: ZodOpenApiPathsObject = {
       requestBody: { content: { 'application/json': { schema: loginInputSchema } } },
       responses: {
         '200': { description: 'Session mobile ouverte.', ...mobileSessionOpened },
-        '400': messageResponse('`auth.invalidInput`.'),
-        '401': messageResponse(
+        '400': errorResponse('`auth.invalidInput`.'),
+        '401': errorResponse(
           '`auth.invalidCredentials` : email inconnu ou mauvais mot de passe, sans distinction.',
         ),
       },
@@ -89,7 +89,7 @@ export const authPaths: ZodOpenApiPathsObject = {
       security: requiresSession,
       responses: {
         '204': { description: 'Session révoquée, cookie effacé.' },
-        '401': messageResponse('`auth.unauthenticated`.'),
+        '401': errorResponse('`auth.unauthenticated`.'),
       },
     },
   },

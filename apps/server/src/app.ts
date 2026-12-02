@@ -2,8 +2,9 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import type { Db } from './db/client.ts';
-import { handleError, notFound } from './http/errors.ts';
+import { handleError, notFound, requestLogger } from './http/errors.ts';
 import { createOpenApiDocument, type ApiModule } from './http/openapi.ts';
+import { silentLogger, type Logger } from './logger.ts';
 import { authPaths } from './modules/auth/auth.openapi.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
 import { requireAuth } from './modules/auth/auth.middleware.ts';
@@ -21,6 +22,8 @@ export type AppOptions = {
   /** Dossier du site Vue construit (`apps/web/dist`). En production, le serveur le sert lui-même (ADR-0007). */
   webDir?: string;
   secureCookies?: boolean;
+  /** Journal des requêtes et des erreurs. Muet par défaut (tests). */
+  logger?: Logger;
 };
 
 export function createApiModules({
@@ -43,12 +46,14 @@ export function createApiModules({
 }
 
 // Les dépendances sont injectées : les tests passent leur propre base.
-export function createApp({ db, webDir, secureCookies = true }: AppOptions) {
+export function createApp({ db, webDir, secureCookies = true, logger = silentLogger }: AppOptions) {
   const modules = createApiModules({ db, secureCookies });
   const openApiDocument = createOpenApiDocument(modules);
 
   const app = express();
 
+  // En premier : chaque requête reçoit son identifiant, même si express.json() échoue.
+  app.use(requestLogger(logger));
   app.use(express.json());
   app.use(cookieParser());
 

@@ -3,10 +3,12 @@
 // Lancé aussi à chaque déploiement, après les migrations (deploy/deploy.sh).
 import { createDb } from '../../../db/client.ts';
 import { loadConfig } from '../../../config.ts';
+import { createLogger, loggerConfigFromEnv } from '../../../logger.ts';
 import { readCache } from '../srd.cache.ts';
 import { importSrd } from '../srd.import.ts';
 
-const log = (message: string) => console.log(`[srd:import] ${message}`);
+const logger = createLogger(loggerConfigFromEnv()).child({ task: 'srd:import' });
+const log = (message: string) => logger.info(message);
 
 const cache = await readCache();
 log(
@@ -15,7 +17,10 @@ log(
 
 const { db, close } = createDb(loadConfig().databaseUrl);
 try {
-  const { importId, counts } = await importSrd(db, cache, { log });
+  const { importId, counts } = await importSrd(db, cache, {
+    log,
+    warn: (message) => logger.warn(message),
+  });
   const changed = Object.values(counts).reduce((n, c) => n + c.created + c.updated, 0);
   log(`Import ${importId} succeeded: ${changed} entries created or updated`);
 } finally {

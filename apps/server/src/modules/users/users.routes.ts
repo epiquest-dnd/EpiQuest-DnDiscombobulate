@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { Message } from '@epiquest/shared';
+import { HttpError } from '../../http/http-error.ts';
 import type { UsersService } from './users.service.ts';
 
 export function usersRoutes(usersService: UsersService) {
@@ -8,16 +8,12 @@ export function usersRoutes(usersService: UsersService) {
   router.get('/me', async (_req, res) => {
     const userId: unknown = res.locals.userId;
     if (typeof userId !== 'string') {
-      const body: Message = { code: 'auth.unauthenticated' };
-      res.status(401).json(body);
-      return;
+      throw new HttpError(401, 'auth.unauthenticated', 'Missing, invalid or expired session');
     }
 
     const user = await usersService.findById(userId);
     if (!user) {
-      const body: Message = { code: 'users.notFound' };
-      res.status(404).json(body);
-      return;
+      throw new HttpError(404, 'users.notFound', 'The user of this session no longer exists');
     }
 
     res.json(user);

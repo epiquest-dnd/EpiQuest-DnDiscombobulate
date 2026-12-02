@@ -4,14 +4,16 @@
 import { fileURLToPath } from 'node:url';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { loadConfig } from '../config.ts';
+import { createLogger, loggerConfigFromEnv } from '../logger.ts';
 import { createDb } from './client.ts';
 
 const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url));
 
+const logger = createLogger(loggerConfigFromEnv());
 const { db, close } = createDb(loadConfig().databaseUrl);
 try {
   await migrate(db, { migrationsFolder });
-  console.log('Migrations applied');
+  logger.info('Migrations applied');
 } finally {
   await close();
 }

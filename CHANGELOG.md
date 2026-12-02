@@ -12,6 +12,7 @@ Milestone M1 · Fondations ([revue](docs/projet/revues/m1-fondations.md)).
 
 ### Ajouté
 
+- Journaux structurés du serveur (niveaux réglables, lisibles en développement, JSON en production) et format unique des erreurs de l'API : code, message pour les développeurs, identifiant de requête et erreurs par champ.
 - Données de règles du SRD 5.2 dans la base : 9 espèces, 12 classes et leurs sous-classes, 4 historiques, 17 dons, 339 sorts, 963 objets, 331 monstres et les 15 états, importés depuis Open5e et mis à jour à chaque déploiement.
 - Documentation de cadrage, backlog et fichiers de base du dépôt.
 - Comptes utilisateurs côté serveur : inscription, connexion, déconnexion et sessions de 7 jours (cookie pour le web, jeton porteur pour le mobile).

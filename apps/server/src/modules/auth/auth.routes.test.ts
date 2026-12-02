@@ -69,21 +69,27 @@ describe('POST /api/auth/register', () => {
     const res = await post('/api/auth/register', { ...registration, email: 'ANA@example.com' });
 
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ code: 'auth.emailTaken' });
+    expect(await res.json()).toMatchObject({ code: 'auth.emailTaken' });
   });
 
   it('renvoie 400 auth.weakPassword avec les limites pour un mot de passe trop court', async () => {
     const res = await post('/api/auth/register', { ...registration, password: 'short' });
 
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ code: 'auth.weakPassword', params: { min: 8, max: 128 } });
+    expect(await res.json()).toMatchObject({
+      code: 'auth.weakPassword',
+      params: { min: 8, max: 128 },
+    });
   });
 
   it('renvoie 400 auth.invalidInput pour un email invalide', async () => {
     const res = await post('/api/auth/register', { ...registration, email: 'nope' });
 
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ code: 'auth.invalidInput' });
+    expect(await res.json()).toMatchObject({
+      code: 'auth.invalidInput',
+      fields: [{ path: 'email', code: 'invalid_format' }],
+    });
   });
 });
 
@@ -110,7 +116,7 @@ describe('POST /api/auth/login', () => {
     ]) {
       const res = await post('/api/auth/login', body);
       expect(res.status).toBe(401);
-      expect(await res.json()).toEqual({ code: 'auth.invalidCredentials' });
+      expect(await res.json()).toMatchObject({ code: 'auth.invalidCredentials' });
     }
   });
 });
@@ -129,7 +135,7 @@ describe('session', () => {
 
     const after = await fetch(`${baseUrl}/api/users/me`, { headers });
     expect(after.status).toBe(401);
-    expect(await after.json()).toEqual({ code: 'auth.unauthenticated' });
+    expect(await after.json()).toMatchObject({ code: 'auth.unauthenticated' });
   });
 
   it("accepte le jeton dans l'en-tête Authorization", async () => {
@@ -201,17 +207,20 @@ describe('routes mobiles', () => {
 
     const taken = await post('/api/auth/mobile/register', registration);
     expect(taken.status).toBe(409);
-    expect(await taken.json()).toEqual({ code: 'auth.emailTaken' });
+    expect(await taken.json()).toMatchObject({ code: 'auth.emailTaken' });
 
     const weak = await post('/api/auth/mobile/register', { ...registration, password: 'short' });
     expect(weak.status).toBe(400);
-    expect(await weak.json()).toEqual({ code: 'auth.weakPassword', params: { min: 8, max: 128 } });
+    expect(await weak.json()).toMatchObject({
+      code: 'auth.weakPassword',
+      params: { min: 8, max: 128 },
+    });
 
     const wrong = await post('/api/auth/mobile/login', {
       email: registration.email,
       password: 'wrong password',
     });
     expect(wrong.status).toBe(401);
-    expect(await wrong.json()).toEqual({ code: 'auth.invalidCredentials' });
+    expect(await wrong.json()).toMatchObject({ code: 'auth.invalidCredentials' });
   });
 });

@@ -40,7 +40,7 @@ describe('API', () => {
   it('renvoie un code de message pour une route inconnue', async () => {
     const res = await fetch(`${baseUrl}/api/inconnue`);
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ code: 'server.notFound' });
+    expect(await res.json()).toMatchObject({ code: 'server.notFound' });
   });
 
   it('ne sert pas de site sans dossier web', async () => {
@@ -81,6 +81,6 @@ describe('site web servi par le serveur', () => {
   it("garde les réponses JSON pour l'API", async () => {
     const res = await fetch(`${baseUrl}/api/inconnue`);
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ code: 'server.notFound' });
+    expect(await res.json()).toMatchObject({ code: 'server.notFound' });
   });
 });
