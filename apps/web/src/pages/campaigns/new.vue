@@ -1,20 +1,32 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Textarea from 'primevue/textarea';
+import { createCampaignInputSchema } from '@epiquest/shared';
+import { createCampaign } from '../../api/campaigns.ts';
+import { apiErrorMessage } from '../../api/errors.ts';
+import { campaignFieldErrors, type CampaignFieldErrors } from '../../campaign-form.ts';
 import FormField from '../../components/FormField.vue';
 
 const { t } = useI18n();
+const router = useRouter();
 
 const heading = ref<HTMLElement | null>(null);
 const name = ref('');
 const description = ref('');
-const errors = ref<Partial<Record<'name' | 'description', string>>>({});
+const errors = ref<CampaignFieldErrors>({});
 const serverError = ref<string | null>(null);
 const pending = ref(false);
+
+const messages = computed(() => ({
+  name: errors.value.name && t(errors.value.name.key, errors.value.name.params),
+  description:
+    errors.value.description && t(errors.value.description.key, errors.value.description.params),
+}));
 
 onMounted(() => {
   document.title = t('campaigns.new.pageTitle');
@@ -22,7 +34,28 @@ onMounted(() => {
 });
 
 async function submit() {
-  pending.value = false;
+  serverError.value = null;
+  const input = createCampaignInputSchema.safeParse({
+    name: name.value,
+    description: description.value.trim() === '' ? null : description.value,
+  });
+  if (!input.success) {
+    errors.value = campaignFieldErrors(input.error.issues);
+    await nextTick();
+    document.getElementById(errors.value.name ? 'name' : 'description')?.focus();
+    return;
+  }
+  errors.value = {};
+  pending.value = true;
+  try {
+    const campaign = await createCampaign(input.data);
+    await router.push(`/campaigns/${campaign.id}`);
+  } catch (failure) {
+    const { key, params } = apiErrorMessage(failure);
+    serverError.value = t(key, params);
+  } finally {
+    pending.value = false;
+  }
 }
 </script>
 
@@ -31,7 +64,7 @@ async function submit() {
     <h1 ref="heading" tabindex="-1">{{ t('campaigns.new.title') }}</h1>
     <Message v-if="serverError" severity="error">{{ serverError }}</Message>
     <form novalidate @submit.prevent="submit">
-      <FormField id="name" :label="t('campaigns.fields.name')" :error="errors.name">
+      <FormField id="name" :label="t('campaigns.fields.name')" :error="messages.name">
         <template #default="{ id, describedBy, invalid }">
           <InputText
             :id="id"
@@ -47,7 +80,7 @@ async function submit() {
         id="description"
         :label="t('campaigns.fields.description')"
         :hint="t('campaigns.fields.descriptionHint')"
-        :error="errors.description"
+        :error="messages.description"
       >
         <template #default="{ id, describedBy, invalid }">
           <Textarea

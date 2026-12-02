@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
-import type { UserCampaignDto } from '@epiquest/shared';
+import { joinCampaignInputSchema, type UserCampaignDto } from '@epiquest/shared';
+import { joinCampaign, listCampaigns } from '../api/campaigns.ts';
+import { apiErrorMessage } from '../api/errors.ts';
 import BrandLockup from '../components/BrandLockup.vue';
 import FormField from '../components/FormField.vue';
 import HexBackdrop from '../components/HexBackdrop.vue';
@@ -35,11 +37,38 @@ onMounted(() => {
 });
 
 async function loadCampaigns() {
-  loading.value = false;
+  loading.value = true;
+  loadError.value = null;
+  try {
+    campaigns.value = await listCampaigns();
+  } catch (failure) {
+    const { key, params } = apiErrorMessage(failure);
+    loadError.value = t(key, params);
+  } finally {
+    loading.value = false;
+  }
 }
 
 async function join() {
-  joining.value = false;
+  joinError.value = null;
+  const input = joinCampaignInputSchema.safeParse({ code: code.value });
+  if (!input.success) {
+    codeError.value = t('campaigns.validation.codeRequired');
+    await nextTick();
+    document.getElementById('invite-code')?.focus();
+    return;
+  }
+  codeError.value = null;
+  joining.value = true;
+  try {
+    const campaign = await joinCampaign(input.data.code);
+    await router.push(`/campaigns/${campaign.id}`);
+  } catch (failure) {
+    const { key, params } = apiErrorMessage(failure);
+    joinError.value = t(key, params);
+  } finally {
+    joining.value = false;
+  }
 }
 
 async function signOut() {

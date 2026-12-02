@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import Message from 'primevue/message';
+import { joinCampaign } from '../../api/campaigns.ts';
+import { apiErrorMessage } from '../../api/errors.ts';
 
 const { t } = useI18n();
 const route = useRoute('/join/[code]');
+const router = useRouter();
 
 const heading = ref<HTMLElement | null>(null);
 const error = ref<string | null>(null);
@@ -17,7 +20,13 @@ onMounted(() => {
 });
 
 async function join() {
-  error.value = route.params.code ? null : t('campaigns.invalidInviteCode');
+  try {
+    const campaign = await joinCampaign(route.params.code);
+    await router.replace(`/campaigns/${campaign.id}`);
+  } catch (failure) {
+    const { key, params } = apiErrorMessage(failure);
+    error.value = t(key, params);
+  }
 }
 </script>
 

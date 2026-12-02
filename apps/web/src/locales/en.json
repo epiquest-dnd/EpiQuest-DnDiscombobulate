@@ -107,7 +107,8 @@
       "cancel": "Cancel",
       "saved": "Campaign updated.",
       "members": "Members",
-      "joinedOn": "Joined {date}"
+      "joinedOn": "Joined {date}",
+      "editTitle": "Edit the campaign"
     },
     "invite": {
       "title": "Invite players",
@@ -123,7 +124,8 @@
       "copied": "Copied to the clipboard.",
       "expires": "Valid until {date}.",
       "close": "Stop invitations",
-      "closed": "Invitations are closed. The old code no longer works."
+      "closed": "Invitations are closed. The old code no longer works.",
+      "active": "An invite is active until {date}. Create a new code to share it again."
     },
     "notFound": "This campaign doesn't exist, or you're not part of it.",
     "gameMasterOnly": "Only the game master can do this.",
