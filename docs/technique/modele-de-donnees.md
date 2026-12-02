@@ -21,14 +21,14 @@ Règles de séparation :
 
 | Sujet | Convention |
 |---|---|
-| Nommage | Tables et colonnes en `snake_case` anglais dans la base, `camelCase` côté TypeScript (Drizzle fait la conversion). Documentation en français. |
-| Identifiants de règles | `text`, clé Open5e de l'entrée (`srd-2024_fireball`). Contenu créé dans le produit : préfixe `custom_` (format-des-regles.md, section 2). Une clé est unique **par type** seulement : Open5e réutilise `srd-2024_shield` pour le sort et pour l'objet. Une référence connaît toujours le type visé (`spell_id`, `item_id`…). |
+| Nommage | Noms anglais. Tables en `snake_case`, dans la base comme dans le code (`app_user`). Colonnes en `camelCase` dans le code et dans ce document (`displayName`), converties en `snake_case` dans la base par Drizzle (`display_name`, option `casing: 'snake_case'`). Documentation en français. |
+| Identifiants de règles | `text`, clé Open5e de l'entrée (`srd-2024_fireball`). Contenu créé dans le produit : préfixe `custom_` (format-des-regles.md, section 2). Une clé est unique **par type** seulement : Open5e réutilise `srd-2024_shield` pour le sort et pour l'objet. Une référence connaît toujours le type visé (`spellId`, `itemId`…). |
 | Identifiants de partie | `uuid` v7 générés par le service qui crée l'entité (`v7()` du paquet `uuid`, ADR-0008) : triables par date, sans compteur devinable dans les URL. Pas de valeur par défaut en base. |
-| Dates | `timestamptz`, en UTC. Toute table de partie a `created_at` (fixé par le service, `defaultNow()` en filet) et `updated_at` (`$onUpdate` de Drizzle, `defaultNow()` à l'insertion). |
+| Dates | `timestamptz`, en UTC. Toute table de partie a `createdAt` (fixé par le service, `defaultNow()` en filet) et `updatedAt` (`$onUpdate` de Drizzle, `defaultNow()` à l'insertion). |
 | Données structurées | `jsonb` pour ce qui suit le format des règles ou des choix de création. Chaque colonne `jsonb` a un schéma de validation dans `packages/shared` (format-des-regles.md, section 9) ; aucune donnée non validée n'est écrite. |
 | Textes affichables | Jamais dans les colonnes lues par le moteur. Les textes du SRD sont dans `rules.rule_text`, par langue. Le serveur renvoie des codes (ADR-0004). |
 | Énumérations | Types `enum` PostgreSQL, générés depuis les mêmes listes TypeScript que le moteur. |
-| Suppression | Pas de suppression logique. La suppression d'une campagne supprime en cascade tout ce qui en dépend, sauf les personnages, qui reviennent à leur propriétaire (`campaign_id` remis à `null`). |
+| Suppression | Pas de suppression logique. La suppression d'une campagne supprime en cascade tout ce qui en dépend, sauf les personnages, qui reviennent à leur propriétaire (`campaignId` remis à `null`). |
 | Concurrence | Les entités modifiées depuis plusieurs clients (personnage, combat) ont une colonne `version` incrémentée à chaque écriture. Une écriture qui part d'une version périmée est refusée avec un code d'erreur. |
 
 ## 3. Données de règles
@@ -122,7 +122,7 @@ erDiagram
 
 - `character` stocke les **choix** du joueur : espèce, historique, méthode et valeurs de base des caractéristiques, compétences et langues choisies.
 - `character_level` stocke **un niveau par ligne**, avec les choix faits à ce niveau (PV, sous-classe, augmentation de caractéristique ou don, sorts appris). Le moteur recalcule la fiche en rejouant les niveaux dans l'ordre : la montée de niveau est un ajout de ligne, et un retour en arrière une suppression de la dernière ligne. Le multiclassage n'est pas prévu en v1, mais ce découpage ne l'empêche pas.
-- Les **statistiques dérivées** (modificateurs, bonus de maîtrise, CA, PV max, sauvegardes, emplacements de sorts, poids porté) ne sont **pas stockées** comme source de vérité. `character.derived_cache` en garde une copie pour l'affichage des listes, recalculée à chaque écriture et ignorée si `rules_import_id` ne correspond plus au dernier import.
+- Les **statistiques dérivées** (modificateurs, bonus de maîtrise, CA, PV max, sauvegardes, emplacements de sorts, poids porté) ne sont **pas stockées** comme source de vérité. `character.derivedCache` en garde une copie pour l'affichage des listes, recalculée à chaque écriture et ignorée si `rulesImportId` ne correspond plus au dernier import.
 - `character_state` sépare l'**état courant** (PV, PV temporaires, dés de vie et emplacements utilisés, jets contre la mort, états hors combat) des choix de création : un repos long ne touche que cette table.
 
 ### 5.2 Créatures sur la carte
@@ -140,7 +140,7 @@ Chaque donnée affichable en partie porte une visibilité, lue par la projection
 | `owner` | oui | seulement le propriétaire de la donnée | non |
 | `gm` | oui | non | non |
 
-Le propriétaire d'une donnée `owner` est donné par une colonne de la table : `roll.user_id`, `log_entry.owner_id`, `character.owner_id` pour les notes du personnage.
+Le propriétaire d'une donnée `owner` est donné par une colonne de la table : `roll.userId`, `log_entry.ownerId`, `character.ownerId` pour les notes du personnage.
 
 | Entité | Règle de visibilité |
 |---|---|
@@ -149,7 +149,7 @@ Le propriétaire d'une donnée `owner` est donné par une colonne de la table : 
 | `fog_change` | Seul le résultat (zones révélées) est projeté ; jamais la position des murs ou pions sous le brouillard. |
 | `roll` | `public` ; `owner` (jet secret d'un joueur, vu par lui et le MJ) ; `gm` (jet caché du MJ, vu par lui seul). |
 | `note` | `gm` par défaut ; `public` pour une note partagée avec les joueurs. Pas de `owner`. |
-| `document` | Visible des joueurs seulement après `revealed_at`. |
+| `document` | Visible des joueurs seulement après `revealedAt`. |
 | `log_entry` | Reprend la visibilité de l'action journalisée : un jet `owner` donne une entrée `owner` (même propriétaire), un jet `gm` une entrée `gm`. |
 | `active_effect` | `public` par défaut ; le MJ peut le passer en `gm` (malédiction secrète). |
 
@@ -158,7 +158,7 @@ Le filtrage se fait **côté serveur, avant l'envoi** ; les tests de filtrage (i
 ### 5.4 Journal et annulation
 
 - Toute action de partie appliquée (dégâts, déplacement, ouverture de porte, effet ajouté…) crée une `log_entry` avec la liste des modifications **et leur inverse** au format JSON Patch, appliquées à l'état de la campagne.
-- Annuler une action rejoue l'inverse et crée une nouvelle entrée qui pointe vers l'entrée annulée (`undoes_id`). On n'efface jamais une entrée : l'historique reste complet.
+- Annuler une action rejoue l'inverse et crée une nouvelle entrée qui pointe vers l'entrée annulée (`undoesId`). On n'efface jamais une entrée : l'historique reste complet.
 - Le journal est ordonné par `seq`, un compteur propre à chaque campagne, pour ne pas dépendre de l'horloge.
 
 ### 5.5 Ce qui n'est pas stocké
@@ -184,10 +184,10 @@ Une ligne par exécution du script d'import (ADR-0006).
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
 | `source` | `text` | ✔ | `open5e-v2` |
-| `document_key` | `text` | ✔ | `srd-2024` |
-| `cache_hash` | `text` | ✔ | Empreinte SHA-256 du cache de réponses brutes utilisé |
-| `fetched_at` | `timestamptz` | ✔ | Date du téléchargement du cache depuis l'API (`manifest.json`) |
-| `started_at` / `finished_at` | `timestamptz` | ✔ / | Début et fin de l'exécution |
+| `documentKey` | `text` | ✔ | `srd-2024` |
+| `cacheHash` | `text` | ✔ | Empreinte SHA-256 du cache de réponses brutes utilisé |
+| `fetchedAt` | `timestamptz` | ✔ | Date du téléchargement du cache depuis l'API (`manifest.json`) |
+| `startedAt` / `finishedAt` | `timestamptz` | ✔ / | Début et fin de l'exécution |
 | `status` | enum `running`, `succeeded`, `failed` | ✔ | `failed` : rien n'a été écrit (transaction annulée) |
 | `counts` | `jsonb` | | Par type : entrées présentes, créées, modifiées, inchangées : `{ "spell": { "total": 339, "created": 0, "updated": 1, "unchanged": 338 }, … }` |
 
@@ -197,9 +197,9 @@ Une ligne par exécution du script d'import (ADR-0006).
 |---|---|---|---|
 | `kind` | enum `species`, `class`, `subclass`, `background`, `feat`, `spell`, `item`, `monster`, `condition` | ✔ | PK avec `id`. Table de détail correspondante |
 | `id` | `text` | ✔ | PK avec `kind`. Clé Open5e (`srd-2024_fireball`) ou `custom_…` |
-| `import_id` | `uuid` FK `import_version` | ✔ | Dernier import qui a **modifié** l'entrée |
+| `importId` | `uuid` FK `import_version` | ✔ | Dernier import qui a **modifié** l'entrée |
 | `review` | enum `auto`, `checked` | ✔ | Statut de relecture (format-des-regles.md, section 7). Une entrée modifiée par un import repasse à `auto` |
-| `source_hash` | `text` | ✔ | Empreinte de l'entrée convertie : un import qui ne change rien n'écrit rien |
+| `sourceHash` | `text` | ✔ | Empreinte de l'entrée convertie : un import qui ne change rien n'écrit rien |
 
 #### `rule_text`
 
@@ -207,7 +207,7 @@ Textes affichables, par langue (ADR-0006). `en` est la langue de référence.
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
-| `kind`, `entry_id` | FK `rule_entry` (`kind`, `id`) | ✔ | PK avec `lang` |
+| `kind`, `entryId` | FK `rule_entry` (`kind`, `id`) | ✔ | PK avec `lang` |
 | `lang` | `text` | ✔ | Code BCP 47 : `en`, `fr` |
 | `name` | `text` | ✔ | Nom affiché |
 | `description` | `text` | | Texte du SRD, en Markdown |
@@ -215,22 +215,22 @@ Textes affichables, par langue (ADR-0006). `en` est la langue de référence.
 
 #### Tables de détail
 
-Chacune a pour clé `id` (`text`) et une colonne `kind` calculée, constante (`'spell'` dans `spell`), qui porte la FK (`kind`, `id`) vers `rule_entry`. Les autres tables référencent une table de détail par son seul `id` (`class_spell.spell_id` → `spell.id`). La colonne `data` (`jsonb`) suit le schéma de son type, décrit dans [donnees-de-regles.md](donnees-de-regles.md). Seules les colonnes utiles aux recherches sont sorties du `jsonb`.
+Chacune a pour clé `id` (`text`) et une colonne `kind` calculée, constante (`'spell'` dans `spell`), qui porte la FK (`kind`, `id`) vers `rule_entry`. Les autres tables référencent une table de détail par son seul `id` (`class_spell.spellId` → `spell.id`). La colonne `data` (`jsonb`) suit le schéma de son type, décrit dans [donnees-de-regles.md](donnees-de-regles.md). Seules les colonnes utiles aux recherches sont sorties du `jsonb`.
 
 | Table | Colonnes en plus de `id` et `data` | Contenu de `data` |
 |---|---|---|
-| `species` | `size`, `speed_ft` | Traits, vision dans le noir, sous-espèces (lignées) |
-| `class` | `hit_die` (`int`), `spellcasting_ability` (enum ou `null`) | Maîtrises, sauvegardes, équipement de départ, capacités par niveau (1 à 20), table des emplacements, nombre de sorts connus ou préparés |
-| `subclass` | `class_id` FK `class`, `level` | Capacités par niveau |
-| `background` | `feat_id` FK `feat` | Caractéristiques proposées, compétences, outil, équipement de départ |
+| `species` | `size`, `speedFt` | Traits, vision dans le noir, sous-espèces (lignées) |
+| `class` | `hitDie` (`int`), `spellcastingAbility` (enum ou `null`) | Maîtrises, sauvegardes, équipement de départ, capacités par niveau (1 à 20), table des emplacements, nombre de sorts connus ou préparés |
+| `subclass` | `classId` FK `class`, `level` | Capacités par niveau |
+| `background` | `featId` FK `feat` | Caractéristiques proposées, compétences, outil, équipement de départ |
 | `feat` | `category` (enum `origin`, `general`, `fightingStyle`, `epicBoon`), `prerequisite` (`jsonb`) | Effets du don |
 | `spell` | `level` (0 à 9), `school`, `ritual`, `concentration` | Action au format des règles |
-| `class_spell` | `class_id` FK `class`, `spell_id` FK `spell` (PK composite, pas de `data`) | |
-| `item` | `category` (enum `weapon`, `armor`, `gear`, `tool`, `magicItem`…), `rarity`, `weight_lb` (`numeric`), `cost_cp` (`int`), `requires_attunement` | CA et contraintes d'une armure, action et propriétés d'une arme, effets d'un objet magique |
-| `monster` | `creature_type`, `size`, `challenge_rating` (`numeric`), `xp` (`int`) | Caractéristiques, CA, PV (dés et moyenne), vitesses, sauvegardes, compétences, résistances, immunités, sens, langues, actions au format des règles |
+| `class_spell` | `classId` FK `class`, `spellId` FK `spell` (PK composite, pas de `data`) | |
+| `item` | `category` (enum `weapon`, `armor`, `gear`, `tool`, `magicItem`…), `rarity`, `weightLb` (`numeric`), `costCp` (`int`), `requiresAttunement` | CA et contraintes d'une armure, action et propriétés d'une arme, effets d'un objet magique |
+| `monster` | `creatureType`, `size`, `challengeRating` (`numeric`), `xp` (`int`) | Caractéristiques, CA, PV (dés et moyenne), vitesses, sauvegardes, compétences, résistances, immunités, sens, langues, actions au format des règles |
 | `condition` | aucune | Effets mécaniques de l'état (désavantages, vitesse nulle…) |
 
-Index : recherche du bestiaire sur `monster (creature_type, challenge_rating, size)` ; assistant sur `spell (level)` et `class_spell (class_id)` ; recherche par nom sur `rule_text (lang, name)` avec `pg_trgm`.
+Index : recherche du bestiaire sur `monster (creatureType, challengeRating, size)` ; assistant sur `spell (level)` et `class_spell (classId)` ; recherche par nom sur `rule_text (lang, name)` avec `pg_trgm`.
 
 ### 6.2 Comptes et campagnes (schéma `game`)
 
@@ -243,8 +243,8 @@ Index : recherche du bestiaire sur `monster (creature_type, challenge_rating, si
 | `id` | `uuid` PK | ✔ | |
 | `email` | `citext` unique | ✔ | Identifiant de connexion |
 | `role` | enum `user_role` : `admin`, `user` | ✔ | Rôle sur tout le produit, `user` par défaut. À ne pas confondre avec le rôle dans une campagne (`campaign_member.role` : `gm`, `player`) |
-| `password_hash` | `text` | ✔ | Argon2id, 19 Mio de mémoire, 2 itérations, 1 fil (minimum recommandé par l'OWASP) |
-| `display_name` | `text` | ✔ | Nom affiché aux autres membres |
+| `passwordHash` | `text` | ✔ | Argon2id, 19 Mio de mémoire, 2 itérations, 1 fil (minimum recommandé par l'OWASP) |
+| `displayName` | `text` | ✔ | Nom affiché aux autres membres |
 | `locale` | `text` | ✔ | Langue de l'interface, `en` par défaut |
 | `preferences` | `jsonb` | ✔ | Préférences d'accessibilité (animations des dés, taille de la grille…). `{}` par défaut : jamais `null` |
 
@@ -253,11 +253,11 @@ Index : recherche du bestiaire sur `monster (creature_type, challenge_rating, si
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `user_id` | `uuid` FK `app_user` | ✔ | |
-| `token_hash` | `text` unique | ✔ | Empreinte SHA-256 du jeton (256 bits aléatoires) ; le jeton lui-même n'est jamais stocké |
+| `userId` | `uuid` FK `app_user` | ✔ | |
+| `tokenHash` | `text` unique | ✔ | Empreinte SHA-256 du jeton (256 bits aléatoires) ; le jeton lui-même n'est jamais stocké |
 | `client` | enum `web`, `mobile` | ✔ | Cookie de session (web) ou jeton porteur (mobile) |
-| `expires_at` | `timestamptz` | ✔ | 7 jours après l'ouverture, sans prolongation |
-| `revoked_at` | `timestamptz` | | Déconnexion. Une session déjà révoquée garde sa première date |
+| `expiresAt` | `timestamptz` | ✔ | 7 jours après l'ouverture, sans prolongation |
+| `revokedAt` | `timestamptz` | | Déconnexion. Une session déjà révoquée garde sa première date |
 
 #### `campaign`
 
@@ -266,20 +266,20 @@ Index : recherche du bestiaire sur `monster (creature_type, challenge_rating, si
 | `id` | `uuid` PK | ✔ | |
 | `name` | `text` | ✔ | |
 | `description` | `text` | | |
-| `invite_code_hash` | `text` | | Empreinte du code d'invitation en cours ; `null` : invitations fermées |
-| `invite_expires_at` | `timestamptz` | | |
-| `active_map_id` | `uuid` FK `map` | | Carte affichée sur la vue de table |
+| `inviteCodeHash` | `text` | | Empreinte du code d'invitation en cours ; `null` : invitations fermées |
+| `inviteExpiresAt` | `timestamptz` | | |
+| `activeMapId` | `uuid` FK `map` | | Carte affichée sur la vue de table |
 | `version` | `int` | ✔ | Version de l'état de partie, reprise par les projections (ADR-0005) |
-| `next_log_seq` | `bigint` | ✔ | Compteur du journal |
+| `nextLogSeq` | `bigint` | ✔ | Compteur du journal |
 
 #### `campaign_member`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
-| `campaign_id` | `uuid` FK `campaign` | ✔ | PK avec `user_id` |
-| `user_id` | `uuid` FK `app_user` | ✔ | |
+| `campaignId` | `uuid` FK `campaign` | ✔ | PK avec `userId` |
+| `userId` | `uuid` FK `app_user` | ✔ | |
 | `role` | enum `gm`, `player` | ✔ | Un seul `gm` par campagne (index unique partiel). Un utilisateur peut être `gm` d'une campagne et `player` d'une autre. |
-| `joined_at` | `timestamptz` | ✔ | |
+| `joinedAt` | `timestamptz` | ✔ | |
 
 #### `table_view_link`
 
@@ -288,16 +288,16 @@ Lien de la vue de table : lecture seule, révocable par le MJ (ADR-0005).
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `campaign_id` | `uuid` FK `campaign` | ✔ | |
-| `token_hash` | `text` unique | ✔ | Empreinte du jeton présent dans le lien |
-| `revoked_at` | `timestamptz` | | |
+| `campaignId` | `uuid` FK `campaign` | ✔ | |
+| `tokenHash` | `text` unique | ✔ | Empreinte du jeton présent dans le lien |
+| `revokedAt` | `timestamptz` | | |
 
 #### `note`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `campaign_id` | `uuid` FK `campaign` | ✔ | |
+| `campaignId` | `uuid` FK `campaign` | ✔ | |
 | `kind` | enum `note`, `npc`, `location`, `quest` | ✔ | |
 | `title` | `text` | ✔ | |
 | `body` | `text` | | Markdown |
@@ -309,13 +309,13 @@ Lien de la vue de table : lecture seule, révocable par le MJ (ADR-0005).
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `campaign_id` | `uuid` FK `campaign` | ✔ | |
+| `campaignId` | `uuid` FK `campaign` | ✔ | |
 | `kind` | enum `letter`, `image`, `clue` | ✔ | |
 | `title` | `text` | ✔ | |
 | `body` | `text` | | Texte de la lettre ou de l'indice |
-| `asset_id` | `uuid` FK `asset` | | Image |
-| `alt_text` | `text` | | Obligatoire si `asset_id` est renseigné (accessibilité) |
-| `revealed_at` | `timestamptz` | | `null` : caché aux joueurs |
+| `assetId` | `uuid` FK `asset` | | Image |
+| `altText` | `text` | | Obligatoire si `assetId` est renseigné (accessibilité) |
+| `revealedAt` | `timestamptz` | | `null` : caché aux joueurs |
 
 #### `asset`
 
@@ -324,10 +324,10 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `campaign_id` | `uuid` FK `campaign` | ✔ | |
-| `uploaded_by` | `uuid` FK `app_user` | ✔ | |
-| `mime_type` | `text` | ✔ | Liste blanche : PNG, JPEG, WebP |
-| `size_bytes` | `int` | ✔ | Taille plafonnée |
+| `campaignId` | `uuid` FK `campaign` | ✔ | |
+| `uploadedBy` | `uuid` FK `app_user` | ✔ | |
+| `mimeType` | `text` | ✔ | Liste blanche : PNG, JPEG, WebP |
+| `sizeBytes` | `int` | ✔ | Taille plafonnée |
 | `sha256` | `text` | ✔ | Nom du fichier sur disque (hors de la base) |
 | `credit` | `text` | ✔ | Auteur et licence (visuels libres et crédités, §01-C) |
 
@@ -338,44 +338,44 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `owner_id` | `uuid` FK `app_user` | ✔ | Joueur propriétaire |
-| `campaign_id` | `uuid` FK `campaign` | | `null` tant que le personnage n'a rejoint aucune campagne |
+| `ownerId` | `uuid` FK `app_user` | ✔ | Joueur propriétaire |
+| `campaignId` | `uuid` FK `campaign` | | `null` tant que le personnage n'a rejoint aucune campagne |
 | `name` | `text` | ✔ | |
 | `status` | enum `draft`, `complete` | ✔ | Un brouillon peut être invalide ; un personnage `complete` a été validé par le moteur |
-| `species_id` | `text` FK `rules.species` | | Obligatoire si `complete` |
-| `background_id` | `text` FK `rules.background` | | Obligatoire si `complete` |
-| `ability_method` | enum `pointBuy`, `standardArray`, `roll` | | |
-| `base_abilities` | `jsonb` | | `{ "STR": 15, "DEX": 14, … }` avant bonus. Pour `roll`, les jets sont les lignes `roll` du personnage avec `reason = abilityScores` (pas de référence dans le `jsonb`) ; le moteur vérifie que les valeurs en proviennent |
+| `speciesId` | `text` FK `rules.species` | | Obligatoire si `complete` |
+| `backgroundId` | `text` FK `rules.background` | | Obligatoire si `complete` |
+| `abilityMethod` | enum `pointBuy`, `standardArray`, `roll` | | |
+| `baseAbilities` | `jsonb` | | `{ "STR": 15, "DEX": 14, … }` avant bonus. Pour `roll`, les jets sont les lignes `roll` du personnage avec `reason = abilityScores` (pas de référence dans le `jsonb`) ; le moteur vérifie que les valeurs en proviennent |
 | `choices` | `jsonb` | | Choix de création hors niveaux : compétences, langues, outils, répartition des bonus de l'historique, équipement de départ |
 | `details` | `jsonb` | | Apparence, alignement, personnalité (texte libre) |
-| `portrait_asset_id` | `uuid` FK `asset` | | |
-| `derived_cache` | `jsonb` | | Fiche calculée par le moteur, pour l'affichage seulement (section 5.1) |
-| `rules_import_id` | `uuid` FK `rules.import_version` | | Import utilisé pour le dernier calcul |
+| `portraitAssetId` | `uuid` FK `asset` | | |
+| `derivedCache` | `jsonb` | | Fiche calculée par le moteur, pour l'affichage seulement (section 5.1) |
+| `rulesImportId` | `uuid` FK `rules.import_version` | | Import utilisé pour le dernier calcul |
 | `version` | `int` | ✔ | Concurrence (section 2) |
 
 #### `character_level`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
-| `character_id` | `uuid` FK `character` | ✔ | PK avec `level` |
+| `characterId` | `uuid` FK `character` | ✔ | PK avec `level` |
 | `level` | `int` 1 à 20 | ✔ | Niveau total atteint par cette ligne (1 à 5 exigés, 6 à 20 en bonus) |
-| `class_id` | `text` FK `rules.class` | ✔ | |
-| `subclass_id` | `text` FK `rules.subclass` | | Au niveau où la classe la choisit |
-| `hp_method` | enum `max`, `average`, `roll` | ✔ | `max` imposé au niveau 1 |
-| `hp_roll_id` | `uuid` FK `roll` | | Obligatoire si `hp_method` vaut `roll`, `null` sinon (contrainte `check`) |
+| `classId` | `text` FK `rules.class` | ✔ | |
+| `subclassId` | `text` FK `rules.subclass` | | Au niveau où la classe la choisit |
+| `hpMethod` | enum `max`, `average`, `roll` | ✔ | `max` imposé au niveau 1 |
+| `hpRollId` | `uuid` FK `roll` | | Obligatoire si `hpMethod` vaut `roll`, `null` sinon (contrainte `check`) |
 | `choices` | `jsonb` | | Augmentation de caractéristique ou don, sorts appris, options de capacités |
 
 #### `character_state`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
-| `character_id` | `uuid` PK, FK `character` | ✔ | |
-| `hp_current` | `int` | ✔ | |
-| `hp_temp` | `int` | ✔ | 0 par défaut |
-| `hit_dice_used` | `jsonb` | ✔ | Par taille de dé : `{ "d10": 1 }` |
-| `spell_slots_used` | `jsonb` | ✔ | Par niveau : `{ "1": 2 }` |
-| `resource_uses` | `jsonb` | ✔ | Utilisations des capacités limitées : `{ "srd-2024_second-wind": 1 }` |
-| `death_saves` | `jsonb` | ✔ | `{ "successes": 0, "failures": 0 }` |
+| `characterId` | `uuid` PK, FK `character` | ✔ | |
+| `hpCurrent` | `int` | ✔ | |
+| `hpTemp` | `int` | ✔ | 0 par défaut |
+| `hitDiceUsed` | `jsonb` | ✔ | Par taille de dé : `{ "d10": 1 }` |
+| `spellSlotsUsed` | `jsonb` | ✔ | Par niveau : `{ "1": 2 }` |
+| `resourceUses` | `jsonb` | ✔ | Utilisations des capacités limitées : `{ "srd-2024_second-wind": 1 }` |
+| `deathSaves` | `jsonb` | ✔ | `{ "successes": 0, "failures": 0 }` |
 | `conditions` | `jsonb` | | États hors combat, dont le niveau d'épuisement |
 | `currency` | `jsonb` | ✔ | `{ "cp": 0, "sp": 0, "ep": 0, "gp": 15, "pp": 0 }` |
 | `notes` | `text` | | Notes du joueur, visibilité `owner` |
@@ -384,21 +384,21 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
-| `character_id` | `uuid` FK `character` | ✔ | PK avec `spell_id` et `class_id` |
-| `spell_id` | `text` FK `rules.spell` | ✔ | |
-| `class_id` | `text` FK `rules.class` | ✔ | Classe qui donne le sort (caractéristique d'incantation) |
+| `characterId` | `uuid` FK `character` | ✔ | PK avec `spellId` et `classId` |
+| `spellId` | `text` FK `rules.spell` | ✔ | |
+| `classId` | `text` FK `rules.class` | ✔ | Classe qui donne le sort (caractéristique d'incantation) |
 | `prepared` | `bool` | ✔ | Préparé aujourd'hui ; toujours `true` pour un sort connu ou toujours préparé |
-| `always_prepared` | `bool` | ✔ | Donné par une capacité, ne compte pas dans la limite |
+| `alwaysPrepared` | `bool` | ✔ | Donné par une capacité, ne compte pas dans la limite |
 
 #### `inventory_item`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `character_id` | `uuid` FK `character` | ✔ | |
-| `item_id` | `text` FK `rules.item` | | `null` pour un objet libre |
-| `custom_name` | `text` | | Obligatoire si `item_id` est `null` |
-| `custom_weight_lb` | `numeric` | | Poids d'un objet libre |
+| `characterId` | `uuid` FK `character` | ✔ | |
+| `itemId` | `text` FK `rules.item` | | `null` pour un objet libre |
+| `customName` | `text` | | Obligatoire si `itemId` est `null` |
+| `customWeightLb` | `numeric` | | Poids d'un objet libre |
 | `quantity` | `int` | ✔ | ≥ 1 |
 | `equipped` | `bool` | ✔ | Compte pour la CA et les attaques |
 | `attuned` | `bool` | ✔ | 3 objets harmonisés au plus (validé par le moteur) |
@@ -410,15 +410,15 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `campaign_id` | `uuid` FK `campaign` | ✔ | |
+| `campaignId` | `uuid` FK `campaign` | ✔ | |
 | `name` | `text` | ✔ | |
-| `grid_type` | enum `square`, `hex` | ✔ | |
-| `width_cells` / `height_cells` | `int` | ✔ | Taille de la carte en cases |
-| `cell_px` | `int` | ✔ | Taille d'une case sur l'image de fond |
-| `cell_ft` | `int` | ✔ | 5 par défaut |
-| `background_asset_id` | `uuid` FK `asset` | | |
-| `background_offset` | `jsonb` | | Décalage de l'image par rapport à la grille |
-| `fog_enabled` | `bool` | ✔ | |
+| `gridType` | enum `square`, `hex` | ✔ | |
+| `widthCells` / `heightCells` | `int` | ✔ | Taille de la carte en cases |
+| `cellPx` | `int` | ✔ | Taille d'une case sur l'image de fond |
+| `cellFt` | `int` | ✔ | 5 par défaut |
+| `backgroundAssetId` | `uuid` FK `asset` | | |
+| `backgroundOffset` | `jsonb` | | Décalage de l'image par rapport à la grille |
+| `fogEnabled` | `bool` | ✔ | |
 
 Coordonnées : en cases, en nombres décimaux (un mur passe entre deux cases, un pion de taille G occupe 2 × 2 cases). Pour une grille hexagonale, coordonnées axiales.
 
@@ -429,17 +429,17 @@ Quatre calques par carte, créés avec elle.
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `map_id` | `uuid` FK `map` | ✔ | |
+| `mapId` | `uuid` FK `map` | ✔ | |
 | `kind` | enum `background`, `decor`, `tokens`, `gm` | ✔ | Unique par carte. `gm` : invisible des joueurs |
-| `sort_order` | `int` | ✔ | Ordre d'affichage |
+| `sortOrder` | `int` | ✔ | Ordre d'affichage |
 
 #### `map_object`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `layer_id` | `uuid` FK `layer` | ✔ | |
-| `asset_id` | `uuid` FK `asset` | | Image, ou forme dessinée si `null` |
+| `layerId` | `uuid` FK `layer` | ✔ | |
+| `assetId` | `uuid` FK `asset` | | Image, ou forme dessinée si `null` |
 | `shape` | `jsonb` | ✔ | Position, taille, rotation ou polygone |
 | `label` | `text` | | Nom lu par la vue textuelle de la carte (accessibilité) |
 
@@ -448,11 +448,11 @@ Quatre calques par carte, créés avec elle.
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `map_id` | `uuid` FK `map` | ✔ | |
+| `mapId` | `uuid` FK `map` | ✔ | |
 | `x1`, `y1`, `x2`, `y2` | `real` | ✔ | Segment, en cases |
 | `kind` | enum `wall`, `door` | ✔ | |
-| `door_state` | enum `open`, `closed`, `locked` | | Portes uniquement. Une porte ouverte ne bloque ni la vue ni le déplacement |
-| `blocks_sight` / `blocks_movement` | `bool` | ✔ | `true` par défaut ; permet une fenêtre (bloque le déplacement, pas la vue) |
+| `doorState` | enum `open`, `closed`, `locked` | | Portes uniquement. Une porte ouverte ne bloque ni la vue ni le déplacement |
+| `blocksSight` / `blocksMovement` | `bool` | ✔ | `true` par défaut ; permet une fenêtre (bloque le déplacement, pas la vue) |
 
 #### `fog_change`
 
@@ -461,7 +461,7 @@ Révélations et masquages successifs, appliqués dans l'ordre. L'état du broui
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `map_id` | `uuid` FK `map` | ✔ | |
+| `mapId` | `uuid` FK `map` | ✔ | |
 | `seq` | `bigint` | ✔ | Ordre d'application |
 | `mode` | enum `reveal`, `hide` | ✔ | |
 | `source` | enum `gm`, `vision` | ✔ | Révélation manuelle par le MJ ou automatique par la ligne de vue |
@@ -474,26 +474,26 @@ Quand l'historique devient long, le serveur peut le compacter en une seule ligne
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `layer_id` | `uuid` FK `layer` | ✔ | Calque `tokens` ou `gm`. La carte se déduit du calque : pas de `map_id`, pour éviter deux sources qui se contredisent |
-| `character_id` | `uuid` FK `character` | | Exactement un de `character_id` et `monster_id` (contrainte `check`) |
-| `monster_id` | `text` FK `rules.monster` | | |
+| `layerId` | `uuid` FK `layer` | ✔ | Calque `tokens` ou `gm`. La carte se déduit du calque : pas de `mapId`, pour éviter deux sources qui se contredisent |
+| `characterId` | `uuid` FK `character` | | Exactement un de `characterId` et `monsterId` (contrainte `check`) |
+| `monsterId` | `text` FK `rules.monster` | | |
 | `label` | `text` | ✔ | « Gobelin 2 » : nom distinct, lu par la vue textuelle |
 | `x`, `y` | `real` | ✔ | Position en cases |
 | `size` | enum `tiny` à `gargantuan` | ✔ | Reprise de la créature, modifiable |
 | `hidden` | `bool` | ✔ | Caché par le MJ même hors brouillard |
 | `disposition` | enum `ally`, `neutral`, `enemy` | ✔ | Affichée par une forme et un texte, jamais par la seule couleur |
-| `hp_current`, `hp_max`, `hp_temp` | `int` | | Monstres uniquement ; `hp_max` tiré ou moyen à la création du pion |
-| `asset_id` | `uuid` FK `asset` | | Image du pion |
+| `hpCurrent`, `hpMax`, `hpTemp` | `int` | | Monstres uniquement ; `hpMax` tiré ou moyen à la création du pion |
+| `assetId` | `uuid` FK `asset` | | Image du pion |
 
 #### `encounter`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `campaign_id` | `uuid` FK `campaign` | ✔ | |
+| `campaignId` | `uuid` FK `campaign` | ✔ | |
 | `name` | `text` | ✔ | |
-| `map_id` | `uuid` FK `map` | | Carte de placement |
-| `placed_at` | `timestamptz` | | Date du placement des pions en un clic |
+| `mapId` | `uuid` FK `map` | | Carte de placement |
+| `placedAt` | `timestamptz` | | Date du placement des pions en un clic |
 | `notes` | `text` | | Notes du MJ (`gm`) |
 
 #### `encounter_monster`
@@ -501,8 +501,8 @@ Quand l'historique devient long, le serveur peut le compacter en une seule ligne
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `encounter_id` | `uuid` FK `encounter` | ✔ | |
-| `monster_id` | `text` FK `rules.monster` | ✔ | |
+| `encounterId` | `uuid` FK `encounter` | ✔ | |
+| `monsterId` | `text` FK `rules.monster` | ✔ | |
 | `quantity` | `int` | ✔ | ≥ 1 |
 | `positions` | `jsonb` | | Positions prévues sur la carte, une par exemplaire |
 | `hidden` | `bool` | ✔ | Pions créés cachés |
@@ -516,21 +516,21 @@ Une séance de jeu : délimite « l'historique complet de la session » (§02-E)
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `campaign_id` | `uuid` FK `campaign` | ✔ | |
-| `started_at` | `timestamptz` | ✔ | |
-| `ended_at` | `timestamptz` | | `null` : séance en cours (une seule par campagne) |
+| `campaignId` | `uuid` FK `campaign` | ✔ | |
+| `startedAt` | `timestamptz` | ✔ | |
+| `endedAt` | `timestamptz` | | `null` : séance en cours (une seule par campagne) |
 
 #### `combat`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `session_id` | `uuid` FK `play_session` | ✔ | |
-| `map_id` | `uuid` FK `map` | ✔ | |
-| `encounter_id` | `uuid` FK `encounter` | | |
+| `sessionId` | `uuid` FK `play_session` | ✔ | |
+| `mapId` | `uuid` FK `map` | ✔ | |
+| `encounterId` | `uuid` FK `encounter` | | |
 | `status` | enum `rollingInitiative`, `active`, `ended` | ✔ | |
 | `round` | `int` | ✔ | Commence à 1 |
-| `turn_index` | `int` | ✔ | Position dans l'ordre d'initiative |
+| `turnIndex` | `int` | ✔ | Position dans l'ordre d'initiative |
 | `version` | `int` | ✔ | Concurrence (section 2) |
 
 #### `combatant`
@@ -538,13 +538,13 @@ Une séance de jeu : délimite « l'historique complet de la session » (§02-E)
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `combat_id` | `uuid` FK `combat` | ✔ | |
-| `token_id` | `uuid` FK `token` | ✔ | |
+| `combatId` | `uuid` FK `combat` | ✔ | |
+| `tokenId` | `uuid` FK `token` | ✔ | |
 | `initiative` | `int` | | Total du jet |
-| `initiative_roll_id` | `uuid` FK `roll` | | |
-| `turn_order` | `int` | ✔ | Ordre final, égalités départagées par le MJ |
-| `turn_state` | `jsonb` | ✔ | Ressources du tour : action, action bonus, réaction, mouvement restant |
-| `concentration_effect_id` | `uuid` FK `active_effect` | | Sort maintenu par concentration |
+| `initiativeRollId` | `uuid` FK `roll` | | |
+| `turnOrder` | `int` | ✔ | Ordre final, égalités départagées par le MJ |
+| `turnState` | `jsonb` | ✔ | Ressources du tour : action, action bonus, réaction, mouvement restant |
+| `concentrationEffectId` | `uuid` FK `active_effect` | | Sort maintenu par concentration |
 | `defeated` | `bool` | ✔ | Retiré de l'ordre des tours |
 
 #### `active_effect`
@@ -554,13 +554,13 @@ Effet en cours sur un combattant, au format des effets génériques (format-des-
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `target_id` | `uuid` FK `combatant` | ✔ | |
-| `source_id` | `uuid` FK `combatant` | | `null` pour un effet libre du MJ |
-| `action_id` | `text` | | Action d'origine (`srd-2024_bless`) |
+| `targetId` | `uuid` FK `combatant` | ✔ | |
+| `sourceId` | `uuid` FK `combatant` | | `null` pour un effet libre du MJ |
+| `actionId` | `text` | | Action d'origine (`srd-2024_bless`) |
 | `effect` | `jsonb` | ✔ | Un effet `condition`, `modifier` ou `custom` |
-| `started_round` | `int` | ✔ | Pour calculer la fin de la durée |
-| `uses_left` | `int` | | Pour un `modifier` limité en utilisations |
-| `save_dc` | `int` | | DD retenu pour les sauvegardes répétées |
+| `startedRound` | `int` | ✔ | Pour calculer la fin de la durée |
+| `usesLeft` | `int` | | Pour un `modifier` limité en utilisations |
+| `saveDc` | `int` | | DD retenu pour les sauvegardes répétées |
 | `visibility` | `visibility` : `public` ou `gm` | ✔ | |
 
 #### `log_entry`
@@ -568,34 +568,34 @@ Effet en cours sur un combattant, au format des effets génériques (format-des-
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `campaign_id` | `uuid` FK `campaign` | ✔ | Redondant avec la séance, mais nécessaire à la contrainte d'unicité de `seq` |
-| `session_id` | `uuid` FK `play_session` | ✔ | |
-| `combat_id` | `uuid` FK `combat` | | |
-| `seq` | `bigint` | ✔ | Unique avec `campaign_id` |
-| `actor_id` | `uuid` FK `app_user` | ✔ | Qui a confirmé l'action (le MJ, en général) |
+| `campaignId` | `uuid` FK `campaign` | ✔ | Redondant avec la séance, mais nécessaire à la contrainte d'unicité de `seq` |
+| `sessionId` | `uuid` FK `play_session` | ✔ | |
+| `combatId` | `uuid` FK `combat` | | |
+| `seq` | `bigint` | ✔ | Unique avec `campaignId` |
+| `actorId` | `uuid` FK `app_user` | ✔ | Qui a confirmé l'action (le MJ, en général) |
 | `code` | `text` | ✔ | Code de l'événement (`combat.damageApplied`), traduit par le client |
 | `params` | `jsonb` | ✔ | Paramètres du code |
 | `forward` | `jsonb` | ✔ | Modifications appliquées (JSON Patch) |
 | `inverse` | `jsonb` | ✔ | Modifications inverses, pour l'annulation |
-| `undoes_id` | `uuid` FK `log_entry` | | Entrée annulée par celle-ci |
+| `undoesId` | `uuid` FK `log_entry` | | Entrée annulée par celle-ci |
 | `visibility` | `visibility` | ✔ | Section 5.3 |
-| `owner_id` | `uuid` FK `app_user` | | Obligatoire si `visibility` vaut `owner` (contrainte `check`) |
+| `ownerId` | `uuid` FK `app_user` | | Obligatoire si `visibility` vaut `owner` (contrainte `check`) |
 
 #### `roll`
 
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `user_id` | `uuid` FK `app_user` | ✔ | Qui a lancé |
-| `session_id` | `uuid` FK `play_session` | | `null` : jet hors séance (création de personnage, fiche) |
-| `character_id` | `uuid` FK `character` | | Personnage concerné |
+| `userId` | `uuid` FK `app_user` | ✔ | Qui a lancé |
+| `sessionId` | `uuid` FK `play_session` | | `null` : jet hors séance (création de personnage, fiche) |
+| `characterId` | `uuid` FK `character` | | Personnage concerné |
 | `expression` | `text` | ✔ | Telle que saisie, après normalisation (des.md) |
 | `reason` | `text` | | Code : `skill.stealth`, `attack`, `initiative`, `abilityScores`, `hitPoints`… |
 | `detail` | `jsonb` | ✔ | Résultat de chaque dé, dés gardés, explosions, relances |
 | `total` | `int` | ✔ | |
-| `visibility` | `visibility` | ✔ | Section 5.3 ; le propriétaire est `user_id` |
+| `visibility` | `visibility` | ✔ | Section 5.3 ; le propriétaire est `userId` |
 | `client` | enum `web`, `mobile` | ✔ | Origine du jet |
-| `created_at` | `timestamptz` | ✔ | |
+| `createdAt` | `timestamptz` | ✔ | |
 
 ## 7. Suite
 
