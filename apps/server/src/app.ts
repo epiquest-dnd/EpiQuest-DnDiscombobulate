@@ -16,6 +16,10 @@ import { DrizzleUserRepository } from './modules/users/user.repository.drizzle.t
 import { usersPaths } from './modules/users/users.openapi.ts';
 import { usersRoutes } from './modules/users/users.routes.ts';
 import { UsersService } from './modules/users/users.service.ts';
+import { DrizzleCampaignRepository } from './modules/campaigns/campaign.repository.drizzle.ts';
+import { campaignsPaths } from './modules/campaigns/campaigns.openapi.ts';
+import { campaignsRoutes } from './modules/campaigns/campaigns.routes.ts';
+import { CampaignsService } from './modules/campaigns/campaigns.service.ts';
 
 export type AppOptions = {
   db: Db;
@@ -32,6 +36,7 @@ export function createApiModules({
 }: Pick<AppOptions, 'db' | 'secureCookies'>): ApiModule[] {
   const usersService = new UsersService(new DrizzleUserRepository(db));
   const authService = new AuthService(usersService, new DrizzleSessionRepository(db));
+  const campaignsService = new CampaignsService(new DrizzleCampaignRepository(db), usersService);
 
   return [
     { prefix: '/api/health', router: healthRoutes(), paths: healthPaths },
@@ -41,6 +46,12 @@ export function createApiModules({
       middlewares: [requireAuth(authService)],
       router: usersRoutes(usersService),
       paths: usersPaths,
+    },
+    {
+      prefix: '/api/campaigns',
+      middlewares: [requireAuth(authService)],
+      router: campaignsRoutes(campaignsService),
+      paths: campaignsPaths,
     },
   ];
 }
