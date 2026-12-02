@@ -49,7 +49,10 @@ export type ImportResult = { importId: string; counts: ImportCounts };
 export async function importSrd(
   db: Db,
   cache: SrdCache,
-  { log = () => {} }: { log?: (message: string) => void } = {},
+  {
+    log = () => {},
+    warn = () => {},
+  }: { log?: (message: string) => void; warn?: (message: string) => void } = {},
 ): Promise<ImportResult> {
   const importId = uuidv7();
   await db.insert(import_version).values({
@@ -70,7 +73,7 @@ export async function importSrd(
       const counts = {} as ImportCounts;
       for (const kind of KIND_ORDER) {
         const ofKind = entries.filter((entry) => entry.kind === kind);
-        counts[kind] = await writeKind(tx as unknown as Db, importId, kind, ofKind);
+        counts[kind] = await writeKind(tx as unknown as Db, importId, kind, ofKind, warn);
         log(`${kind}: ${JSON.stringify(counts[kind])}`);
       }
       await writeClassSpells(tx as unknown as Db, entries);
@@ -95,7 +98,13 @@ export function entryHash(entry: RuleEntry) {
   return sha256(stableJson(entry));
 }
 
-async function writeKind(db: Db, importId: string, kind: RuleKind, entries: RuleEntry[]) {
+async function writeKind(
+  db: Db,
+  importId: string,
+  kind: RuleKind,
+  entries: RuleEntry[],
+  warn: (message: string) => void,
+) {
   const existing = new Map<string, string>();
   const rows = await db
     .select({ id: rule_entry.id, sourceHash: rule_entry.sourceHash })
@@ -161,7 +170,7 @@ async function writeKind(db: Db, importId: string, kind: RuleKind, entries: Rule
   const present = new Set(entries.map((entry) => entry.id));
   const stale = [...existing.keys()].filter((id) => !present.has(id));
   if (stale.length > 0) {
-    console.warn(`[srd:import] ${kind}: ${stale.length} entries no longer in the cache, kept`);
+    warn(`${kind}: ${stale.length} entries no longer in the cache, kept`);
   }
 
   return {

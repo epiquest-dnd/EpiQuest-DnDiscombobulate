@@ -87,10 +87,43 @@ La spec est générée depuis les schémas Zod de `@epiquest/shared` : on ne l'�
 
 1. Mettre les schémas du corps et de la réponse dans `packages/shared/src/`, avec `.meta({ id: 'NomDuSchema' })` pour qu'ils deviennent des composants réutilisables. La route valide le corps avec ce même schéma (`safeParse`).
 2. Écrire la route dans `<domaine>.routes.ts`.
-3. La décrire dans `<domaine>.openapi.ts` : corps, réponses, et chaque code d'erreur avec `messageResponse('`code.erreur`.')`. Une route qui exige une session prend `security: requiresSession`.
+3. La décrire dans `<domaine>.openapi.ts` : corps, réponses, et chaque code d'erreur avec `errorResponse('`code.erreur`.')`. Une route qui exige une session prend `security: requiresSession`.
 4. Pour un nouveau module, l'ajouter à `createApiModules` dans `app.ts` : le champ `paths` est obligatoire.
 
 Le test `http/openapi.test.ts` échoue si une route n'est pas documentée, ou si la doc décrit une route qui n'existe pas.
+
+### Journaux et erreurs
+
+**Journaux** (pino, `apps/server/src/logger.ts`). En développement, une ligne lisible par requête de l'API, avec son identifiant entre crochets ; une erreur imprévue est suivie de sa pile complète, cause comprise :
+
+```
+[07:55:21] WARN: GET /api/inconnue 404 3 ms [93be06f2-d059-468d-a9fe-a490c8c92760]
+[07:55:21] ERROR: POST /api/auth/login 500: Failed query: select … [demo-42]
+    err: { "type": "DrizzleQueryError", "stack": … }
+```
+
+- Niveau : `LOG_LEVEL` (`info` par défaut ; `debug` pour plus de détails, `silent` pour rien). Format : `LOG_FORMAT`, `pretty` en développement et `json` en production par défaut (`.env.example`).
+- Niveaux des requêtes : `info` (2xx, 3xx), `warn` (4xx), `error` (5xx). Le healthcheck et les fichiers du site ne sont pas journalisés.
+- Dans le code : `req.log.info(...)` dans une route (la ligne porte l'identifiant de la requête), le `logger` passé à `createApp` ailleurs. Jamais `console.log`.
+- **Rien de personnel ni de secret** : ni en-têtes ni corps de requête ; `password` et `token` sont masqués ; les valeurs d'une requête SQL en erreur sont retirées (la requête reste).
+
+**Erreurs de l'API**. Toutes les erreurs ont la même forme, `ApiError` (`packages/shared/src/api-error.ts`) :
+
+```json
+{
+  "code": "auth.invalidInput",
+  "message": "Invalid request: email (invalid_format)",
+  "requestId": "1faf5516-e6d7-468f-a6a8-18b7ae0ba6cf",
+  "fields": [{ "path": "email", "code": "invalid_format" }]
+}
+```
+
+- `code` (et `params`) : le contrat, que le web et le mobile traduisent (ADR-0004).
+- `message` : explication en anglais pour le développeur qui lit la réponse. Jamais affichée à l'utilisateur.
+- `requestId` : aussi dans l'en-tête `X-Request-Id` et dans la ligne du journal. Pour comprendre une erreur vue dans le navigateur, chercher cet identifiant dans le terminal du serveur.
+- `fields` : pour une requête invalide, une erreur par champ (`path`, code zod, limites dans `params`), à placer à côté du champ dans le formulaire.
+
+Dans une route : **lever** une `HttpError` (`http/http-error.ts`) plutôt qu'écrire la réponse à la main, par exemple `throw new HttpError(409, 'auth.emailTaken', 'This email is already registered')` ; pour un corps invalide, `throw validationError(result.error, 'module.invalidInput')`. Toute autre exception devient une 500 `server.internalError`, sans détail dans la réponse (il est dans le journal). Codes communs : `server.notFound` (404), `request.malformedJson` (400), `request.tooLarge` (413), `server.internalError` (500).
 
 ## 5. Commandes utiles
 
@@ -123,4 +156,4 @@ Le Markdown n'est pas formaté par Prettier : il réalignerait tous les tableaux
 - Les imports relatifs gardent l'extension `.ts` (`import { createApp } from './app.ts'`) : c'est ce que Node exécute directement.
 - Uniquement de la syntaxe TypeScript effaçable (`erasableSyntaxOnly`) : pas d'`enum`, pas de `namespace`, pas de propriétés de paramètres de constructeur. On utilise des unions de chaînes et des objets `as const`.
 - Les tests sont à côté du code qu'ils testent : `abilities.ts` → `abilities.test.ts`.
-- Le serveur renvoie des codes de message (`{ code: 'server.notFound' }`), jamais de phrases (ADR-0004).
+- Le serveur renvoie des codes de message (`{ code: 'server.notFound' }`), jamais de phrases destinées à l'utilisateur (ADR-0004). Les erreurs passent par `HttpError` (section 4, « Journaux et erreurs »).

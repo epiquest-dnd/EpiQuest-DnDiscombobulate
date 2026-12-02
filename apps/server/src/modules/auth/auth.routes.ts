@@ -4,8 +4,8 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   registerInputSchema,
-  type Message,
 } from '@epiquest/shared';
+import { fieldErrors, HttpError, validationError } from '../../http/http-error.ts';
 import { EmailTakenError } from '../users/users.errors.ts';
 import { InvalidCredentialsError } from './auth.errors.ts';
 import { requireAuth, SESSION_COOKIE } from './auth.middleware.ts';
@@ -15,11 +15,6 @@ import type { AuthResult, SessionClient } from './auth.types.ts';
 export type AuthRoutesOptions = {
   secureCookies: boolean;
 };
-
-function sendMessage(res: Response, status: number, code: string, params?: Message['params']) {
-  const body: Message = params ? { code, params } : { code };
-  res.status(status).json(body);
-}
 
 type Responder = (res: Response, status: number, result: AuthResult) => void;
 
@@ -59,14 +54,12 @@ export function authRoutes(authService: AuthService, { secureCookies }: AuthRout
       const input = registerInputSchema.safeParse(req.body);
       if (!input.success) {
         if (isOnlyPasswordLength(input.error.issues)) {
-          sendMessage(res, 400, 'auth.weakPassword', {
-            min: PASSWORD_MIN_LENGTH,
-            max: PASSWORD_MAX_LENGTH,
+          throw new HttpError(400, 'auth.weakPassword', 'Password length is out of bounds', {
+            params: { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH },
+            fields: fieldErrors(input.error),
           });
-          return;
         }
-        sendMessage(res, 400, 'auth.invalidInput');
-        return;
+        throw validationError(input.error, 'auth.invalidInput');
       }
 
       try {
@@ -74,8 +67,9 @@ export function authRoutes(authService: AuthService, { secureCookies }: AuthRout
         respond(res, 201, result);
       } catch (error) {
         if (error instanceof EmailTakenError) {
-          sendMessage(res, 409, 'auth.emailTaken');
-          return;
+          throw new HttpError(409, 'auth.emailTaken', 'This email is already registered', {
+            cause: error,
+          });
         }
         throw error;
       }
@@ -86,8 +80,7 @@ export function authRoutes(authService: AuthService, { secureCookies }: AuthRout
     return async (req, res) => {
       const input = loginInputSchema.safeParse(req.body);
       if (!input.success) {
-        sendMessage(res, 400, 'auth.invalidInput');
-        return;
+        throw validationError(input.error, 'auth.invalidInput');
       }
 
       try {
@@ -95,8 +88,9 @@ export function authRoutes(authService: AuthService, { secureCookies }: AuthRout
         respond(res, 200, result);
       } catch (error) {
         if (error instanceof InvalidCredentialsError) {
-          sendMessage(res, 401, 'auth.invalidCredentials');
-          return;
+          throw new HttpError(401, 'auth.invalidCredentials', 'Wrong email or password', {
+            cause: error,
+          });
         }
         throw error;
       }

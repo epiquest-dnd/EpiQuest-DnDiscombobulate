@@ -1,5 +1,5 @@
 import type { RequestHandler, Router } from 'express';
-import { messageSchema } from '@epiquest/shared';
+import { apiErrorSchema } from '@epiquest/shared';
 import {
   createDocument,
   type ZodOpenApiPathsObject,
@@ -19,8 +19,8 @@ export const requiresSession: Record<string, string[]>[] = [
   { bearerAuth: [] },
 ];
 
-export function messageResponse(description: string): ZodOpenApiResponseObject {
-  return { description, content: { 'application/json': { schema: messageSchema } } };
+export function errorResponse(description: string): ZodOpenApiResponseObject {
+  return { description, content: { 'application/json': { schema: apiErrorSchema } } };
 }
 
 export function fullPath(prefix: string, path: string) {
@@ -41,7 +41,7 @@ export function createOpenApiDocument(modules: ApiModule[]) {
       title: 'EpiQuest API',
       version: '0.1.0',
       description:
-        'Les erreurs renvoient un `Message` : un code à traduire côté client, jamais une phrase (ADR-0004).',
+        'Toutes les erreurs renvoient un `ApiError` : un `code` à traduire côté client (ADR-0004), un `message` en anglais pour les développeurs, le `requestId` (aussi dans l’en-tête `X-Request-Id` et les journaux du serveur) et, pour une requête invalide, les erreurs par champ (`fields`). Erreurs communes : `server.notFound` (404), `request.malformedJson` (400), `request.tooLarge` (413), `server.internalError` (500).',
     },
     paths,
     components: {

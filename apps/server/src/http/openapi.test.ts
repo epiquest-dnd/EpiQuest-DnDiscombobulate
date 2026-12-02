@@ -39,7 +39,7 @@ describe('spec OpenAPI', () => {
 
   it('décrit les schémas partagés comme composants réutilisables', () => {
     expect(Object.keys(document.components?.schemas ?? {})).toEqual(
-      expect.arrayContaining(['Message', 'User', 'RegisterInput', 'LoginInput']),
+      expect.arrayContaining(['ApiError', 'FieldError', 'User', 'RegisterInput', 'LoginInput']),
     );
   });
 });
