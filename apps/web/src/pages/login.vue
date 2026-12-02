@@ -12,6 +12,7 @@ import FieldError from '../components/FieldError.vue';
 import HexArt from '../components/HexArt.vue';
 import HexBackdrop from '../components/HexBackdrop.vue';
 import PasswordInput from '../components/PasswordInput.vue';
+import { redirectQuery, safeRedirect } from '../redirect.ts';
 import { login } from '../session.ts';
 
 definePage({ meta: { guestOnly: true } });
@@ -29,15 +30,6 @@ const password = ref('');
 const errors = ref<Partial<Record<'email' | 'password', string>>>({});
 const serverError = ref<string | null>(null);
 const pending = ref(false);
-
-function safeRedirect(value: unknown): string {
-  return typeof value === 'string' &&
-    value.startsWith('/') &&
-    !value.startsWith('//') &&
-    !value.startsWith('/\\')
-    ? value
-    : '/';
-}
 
 async function submit() {
   serverError.value = null;
@@ -116,7 +108,9 @@ async function submit() {
       </form>
       <p>
         {{ t('auth.login.noAccount') }}
-        <RouterLink to="/register">{{ t('auth.login.createAccount') }}</RouterLink>
+        <RouterLink :to="{ path: '/register', query: redirectQuery(route.query) }">{{
+          t('auth.login.createAccount')
+        }}</RouterLink>
       </p>
     </section>
     <HexArt class="login__art" />
