@@ -20,7 +20,7 @@ const { t } = useI18n();
 const heading = ref<HTMLElement | null>(null);
 
 onMounted(() => {
-  document.title = t('designSystem.pageTitle');
+  document.title = t('app.pageTitle', { page: t('designSystem.pageTitle') });
   heading.value?.focus();
 });
 

@@ -59,7 +59,7 @@ const summaryItems = computed(() =>
 );
 
 onMounted(() => {
-  document.title = t('auth.register.pageTitle');
+  document.title = t('app.pageTitle', { page: t('auth.register.pageTitle') });
   heading.value?.focus();
 });
 
@@ -203,7 +203,7 @@ async function submit() {
 
 <style scoped>
 .register {
-  min-height: 100vh;
+  flex-grow: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;

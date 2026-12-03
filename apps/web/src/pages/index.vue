@@ -31,7 +31,7 @@ const joinError = ref<string | null>(null);
 const joining = ref(false);
 
 onMounted(() => {
-  document.title = t('home.pageTitle');
+  document.title = t('app.pageTitle', { page: t('home.pageTitle') });
   heading.value?.focus();
   void loadCampaigns();
 });
@@ -158,7 +158,7 @@ async function signOut() {
 
 <style scoped>
 .home {
-  min-height: 100vh;
+  flex-grow: 1;
   box-sizing: border-box;
   padding: 32px clamp(16px, 8vw, 120px);
   display: flex;

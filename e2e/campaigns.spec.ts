@@ -146,6 +146,6 @@ test.describe('campagnes', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Tomb of Ash' })).toBeVisible();
     await expect(page.getByText('A dungeon crawl.')).toBeVisible();
-    await expect(page).toHaveTitle('Tomb of Ash');
+    await expect(page).toHaveTitle('Tomb of Ash · Discombobulate');
   });
 });

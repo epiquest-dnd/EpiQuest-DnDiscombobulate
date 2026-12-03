@@ -21,7 +21,7 @@ const router = useRouter();
 const route = useRoute();
 const heading = ref<HTMLElement | null>(null);
 onMounted(() => {
-  document.title = t('auth.login.pageTitle');
+  document.title = t('app.pageTitle', { page: t('auth.login.pageTitle') });
   heading.value?.focus();
 });
 
@@ -68,7 +68,7 @@ async function submit() {
   <main class="login">
     <HexBackdrop fade="corner" />
     <section class="login__form">
-      <BrandLockup />
+      <BrandLockup size="lg" long />
       <h1 ref="heading" tabindex="-1">
         {{ t('auth.login.title') }}
       </h1>
@@ -119,7 +119,7 @@ async function submit() {
 
 <style scoped>
 .login {
-  min-height: 100vh;
+  flex-grow: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
