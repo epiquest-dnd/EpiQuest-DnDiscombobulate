@@ -38,7 +38,7 @@ erDiagram
     IMPORT_VERSION ||--o{ RULE_ENTRY : "a importé"
     RULE_ENTRY ||--o{ RULE_TEXT : "textes par langue"
     RULE_ENTRY ||--o| SPECIES : ""
-    RULE_ENTRY ||--o| CLASS : ""
+    RULE_ENTRY ||--o| CHARACTER_CLASS : ""
     RULE_ENTRY ||--o| SUBCLASS : ""
     RULE_ENTRY ||--o| BACKGROUND : ""
     RULE_ENTRY ||--o| FEAT : ""
@@ -46,8 +46,8 @@ erDiagram
     RULE_ENTRY ||--o| ITEM : ""
     RULE_ENTRY ||--o| MONSTER : ""
     RULE_ENTRY ||--o| CONDITION : ""
-    CLASS ||--o{ SUBCLASS : "se spécialise en"
-    CLASS ||--o{ CLASS_SPELL : "liste de sorts"
+    CHARACTER_CLASS ||--o{ SUBCLASS : "se spécialise en"
+    CHARACTER_CLASS ||--o{ CLASS_SPELL : "liste de sorts"
     SPELL ||--o{ CLASS_SPELL : "accessible à"
     BACKGROUND }o--o| FEAT : "don d'origine"
 ```
@@ -58,7 +58,7 @@ erDiagram
 
 ## 4. Données de partie
 
-Le schéma est découpé en deux vues pour rester lisible. `SPECIES`, `CLASS`, `SPELL`, `ITEM`, `MONSTER`… sont des entités de règles (section 3).
+Le schéma est découpé en deux vues pour rester lisible. `SPECIES`, `CHARACTER_CLASS`, `SPELL`, `ITEM`, `MONSTER`… sont des entités de règles (section 3).
 
 ### 4.1 Comptes, campagnes et personnages
 
@@ -74,7 +74,7 @@ erDiagram
     CHARACTER }o--|| SPECIES : "espèce"
     CHARACTER }o--|| BACKGROUND : "historique"
     CHARACTER ||--o{ CHARACTER_LEVEL : "niveaux gagnés"
-    CHARACTER_LEVEL }o--|| CLASS : "dans la classe"
+    CHARACTER_LEVEL }o--|| CHARACTER_CLASS : "dans la classe"
     CHARACTER_LEVEL }o--o| SUBCLASS : "sous-classe choisie"
     CHARACTER ||--o{ KNOWN_SPELL : "connaît"
     KNOWN_SPELL }o--|| SPELL : "sort"
