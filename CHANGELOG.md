@@ -8,6 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Moteur de règles : calcul de la fiche d'un personnage (caractéristiques, maîtrise, sauvegardes, compétences et expertise, CA, PV, emplacements de sorts, poids porté), d'après les données du SRD 5.2.
 - Campagnes : créer une campagne dont on devient le MJ, inviter des joueurs avec un code ou un lien valable 7 jours, rejoindre une campagne, voir ses membres. Seuls les membres voient une campagne, et seul le MJ peut la modifier ou gérer les invitations.
 
 ### Corrigé

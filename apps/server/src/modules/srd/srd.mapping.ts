@@ -1,3 +1,4 @@
+import { SKILL_IDS, type Skill } from '@epiquest/shared';
 import { z } from 'zod';
 import { DOCUMENT_KEY, documentKey, type RawEntry, type SrdCache } from './srd.cache.ts';
 import type {
@@ -122,12 +123,22 @@ export function mapSpecies(raw: RawEntry): SpeciesEntry {
   const speedText = s.traits.find((t) => t.type === 'SPEED')?.desc ?? '';
   const speed = /(\d+)\s*feet/i.exec(speedText);
   const traits = s.traits.map((t) => ({ id: slug(t.name), type: t.type, order: t.order }));
+  // Ténacité naine : « Your Hit Point maximum increases by 1, and it increases by 1 again
+  // whenever you gain a level. »
+  const toughness = s.traits
+    .map((t) => /Hit Point maximum increases by (\d+),[^.]*whenever you gain a level/i.exec(t.desc))
+    .find(Boolean);
   return {
     kind: 'species',
     id: s.key,
     size: sizes[0] ?? null,
     speedFt: speed ? Number(speed[1]) : null,
-    data: { sizes, subspeciesOf: s.subspecies_of?.key ?? null, traits },
+    data: {
+      sizes,
+      subspeciesOf: s.subspecies_of?.key ?? null,
+      hpBonusPerLevel: toughness ? Number(toughness[1]) : 0,
+      traits,
+    },
     text: {
       name: s.name,
       description: textOrNull(s.desc),
@@ -160,7 +171,6 @@ const classSchema = z.looseObject({
   hit_dice: z.string().nullable(),
   caster_type: z.string().nullable(),
   subclass_of: named.nullable(),
-  saving_throws: z.array(z.object({ name: z.string() })),
   features: z.array(featureSchema),
   hit_points: z.record(z.string(), z.string().nullable()).nullable().optional(),
 });
@@ -200,6 +210,139 @@ function spellcastingAbility(features: { desc: string }[]): Ability | null {
   return null;
 }
 
+type RawFeature = z.infer<typeof featureSchema>;
+
+/** Une colonne de la table de classe, du niveau 1 au niveau 20 (`null` : pas de valeur). */
+function levelColumn(feature: RawFeature | undefined): (string | null)[] {
+  const column: (string | null)[] = Array.from({ length: 20 }, () => null);
+  // Open5e ne trie pas les lignes (1, 10, 11… puis 2) et en répète parfois une : la dernière gagne.
+  for (const row of feature?.data_for_class_table ?? []) {
+    if (row.level >= 1 && row.level <= 20) {
+      column[row.level - 1] = row.column_value;
+    }
+  }
+  return column;
+}
+
+/** « +2 », « 3 », « 2nd », « — » → nombre (0 si vide). */
+function columnNumber(value: string | null) {
+  const match = /\d+/.exec(value ?? '');
+  return match ? Number(match[0]) : 0;
+}
+
+function byName(features: RawFeature[], type: string, name: string) {
+  return features.find((f) => f.feature_type === type && f.name.toLowerCase() === name);
+}
+
+// Progression par niveau, lue dans la table de classe : bonus de maîtrise, emplacements de
+// sorts, magie de pacte, sorts mineurs et préparés. Aucune table n'est codée en dur.
+function classProgression(features: RawFeature[], casterType: string | null) {
+  const proficiency = features.find((f) => f.feature_type === 'PROFICIENCY_BONUS');
+  if (!proficiency) {
+    throw new SrdMappingError(`classes: no PROFICIENCY_BONUS table`);
+  }
+  const slotFeatures = features.filter((f) => f.feature_type === 'SPELL_SLOTS');
+  const spellSlots =
+    slotFeatures.length > 0
+      ? Array.from({ length: 20 }, (_, levelIndex) => {
+          const perSpellLevel = Array.from({ length: 9 }, () => 0);
+          for (const feature of slotFeatures) {
+            const spellLevel = columnNumber(feature.name); // « 1st » … « 9th »
+            perSpellLevel[spellLevel - 1] = columnNumber(levelColumn(feature)[levelIndex] ?? null);
+          }
+          return perSpellLevel;
+        })
+      : null;
+  const pactSlots = byName(features, 'CLASS_TABLE_DATA', 'spell slots');
+  const pactLevel = byName(features, 'CLASS_TABLE_DATA', 'slot level');
+  const optionalColumn = (name: string) => {
+    const feature = byName(features, 'CLASS_TABLE_DATA', name);
+    return feature ? levelColumn(feature).map(columnNumber) : null;
+  };
+  return {
+    proficiencyBonus: levelColumn(proficiency).map(columnNumber),
+    spellSlots,
+    pactMagic:
+      casterType === 'PACT' && pactSlots && pactLevel
+        ? {
+            slots: levelColumn(pactSlots).map(columnNumber),
+            slotLevel: levelColumn(pactLevel).map(columnNumber),
+          }
+        : null,
+    cantrips: optionalColumn('cantrips'),
+    preparedSpells: optionalColumn('prepared spells'),
+  };
+}
+
+// Tableau « Core Traits » (Markdown) : | Skill Proficiencies | Choose 2: Arcana, … |
+function coreTraits(features: RawFeature[], classKey: string) {
+  const table = features.find((f) => f.feature_type === 'CORE_TRAITS_TABLE');
+  if (!table) {
+    throw new SrdMappingError(`classes/${classKey}: no CORE_TRAITS_TABLE`);
+  }
+  const rows = new Map<string, string>();
+  for (const line of table.desc.split('\n')) {
+    const [, label, value] = line.split('|').map((cell) => cell.trim());
+    if (label && value && !/^-+$/.test(label)) {
+      rows.set(label.toLowerCase(), value);
+    }
+  }
+  return rows;
+}
+
+// Open5e a des fautes de frappe dans ces tableaux (« Na ture », « In sight ») : on compare
+// les noms sans espaces.
+const SKILL_BY_COMPACT_NAME = new Map(
+  SKILL_IDS.map((skill) => [skill.replace(/-/g, ''), skill] as const),
+);
+
+function toSkill(name: string, classKey: string): Skill {
+  const skill = SKILL_BY_COMPACT_NAME.get(name.toLowerCase().replace(/[^a-z]/g, ''));
+  if (!skill) {
+    throw new SrdMappingError(`classes/${classKey}: unknown skill "${name}"`);
+  }
+  return skill;
+}
+
+// « Choose 2: Acrobatics, Animal Handling, or Survival » ; « Choose any 3 skills » (Barde).
+function skillChoices(text: string, classKey: string) {
+  const any = /^Choose any (\d+) skills?$/i.exec(text);
+  if (any) {
+    return { count: Number(any[1]), options: [...SKILL_IDS] };
+  }
+  const list = /^Choose (\d+):\s*(.+)$/i.exec(text);
+  if (!list?.[2]) {
+    throw new SrdMappingError(`classes/${classKey}: unexpected skill proficiencies "${text}"`);
+  }
+  const options = list[2]
+    .split(/,\s*(?:or\s+)?|\s+or\s+/)
+    .filter((name) => name.trim())
+    .map((name) => toSkill(name, classKey));
+  return { count: Number(list[1]), options };
+}
+
+// « Light, Medium, and Heavy armor and Shields » → ['light', 'medium', 'heavy', 'shield'].
+function armorTraining(text: string) {
+  return (['light', 'medium', 'heavy', 'shield'] as const).filter((category) =>
+    new RegExp(`\\b${category}s?\\b`, 'i').test(text),
+  );
+}
+
+// Défense sans armure : « your base Armor Class equals 10 plus your Dexterity and Wisdom
+// modifiers ». Le Barbare garde ce bonus avec un bouclier, pas le Moine.
+function unarmoredDefense(features: RawFeature[]) {
+  for (const feature of features) {
+    const match = /Armor Class equals 10 plus your (\w+) and (\w+) modifiers/i.exec(feature.desc);
+    if (match?.[1] && match[2]) {
+      return {
+        abilities: [toAbility(match[1]), toAbility(match[2])],
+        shieldAllowed: /can use a Shield and still gain/i.test(feature.desc),
+      };
+    }
+  }
+  return null;
+}
+
 export function mapClass(raw: RawEntry): ClassEntry | SubclassEntry {
   const c = parse(classSchema, raw, 'classes');
   const { features, texts } = mapFeatures(c.features);
@@ -219,6 +362,7 @@ export function mapClass(raw: RawEntry): ClassEntry | SubclassEntry {
       text,
     };
   }
+  const traits = coreTraits(c.features, c.key);
   const hitDie = /^d(\d+)$/i.exec(c.hit_dice ?? '');
   if (!hitDie) {
     throw new SrdMappingError(`classes/${c.key}: unexpected hit_dice ${c.hit_dice}`);
@@ -230,7 +374,16 @@ export function mapClass(raw: RawEntry): ClassEntry | SubclassEntry {
     spellcastingAbility: spellcastingAbility(c.features),
     data: {
       casterType: c.caster_type,
-      savingThrows: c.saving_throws.map((s) => toAbility(s.name)),
+      // Lues dans le tableau « Core Traits » (texte du SRD) : le champ `saving_throws` d'Open5e
+      // est faux pour le Guerrier (Dex au lieu de Con) et le Moine (Sag au lieu de For).
+      savingThrows: (traits.get('saving throw proficiencies') ?? '')
+        .split(/\s+and\s+|,\s*/)
+        .filter((name) => name.trim())
+        .map(toAbility),
+      skillChoices: skillChoices(traits.get('skill proficiencies') ?? '', c.key),
+      armorTraining: armorTraining(traits.get('armor training') ?? ''),
+      unarmoredDefense: unarmoredDefense(c.features),
+      progression: classProgression(c.features, c.caster_type),
       features,
     },
     text,
@@ -271,7 +424,15 @@ export function mapFeat(raw: RawEntry): FeatEntry {
     id: f.key,
     category,
     prerequisite: prerequisiteText ? { level: level ? Number(level[1]) : null } : null,
-    data: { benefitCount: f.benefits.length },
+    data: {
+      benefitCount: f.benefits.length,
+      // Vigilant : « When you roll Initiative, you can add your Proficiency Bonus to the roll. »
+      initiativeBonus: f.benefits.some((b) =>
+        /roll Initiative, you can add your Proficiency Bonus/i.test(b.desc),
+      )
+        ? 'proficiencyBonus'
+        : null,
+    },
     text: {
       name: f.name,
       description: textOrNull(f.desc),
@@ -480,7 +641,9 @@ function weaponData(w: z.infer<typeof weaponSchema>) {
 
 function armorData(a: z.infer<typeof armorSchema>) {
   return {
-    category: a.category,
+    // Open5e range le bouclier parmi les armures lourdes (« heavy », CA de base 2) : c'est un
+    // bouclier, qui s'ajoute à l'armure au lieu de la remplacer.
+    category: a.key === `${DOCUMENT_KEY}_shield` ? 'shield' : a.category,
     acBase: a.ac_base,
     addDexModifier: a.ac_add_dexmod,
     maxDexModifier: a.ac_cap_dexmod,
