@@ -21,6 +21,10 @@ import { CampaignAccess } from './modules/campaigns/campaigns.access.ts';
 import { campaignsPaths } from './modules/campaigns/campaigns.openapi.ts';
 import { campaignsRoutes } from './modules/campaigns/campaigns.routes.ts';
 import { CampaignsService } from './modules/campaigns/campaigns.service.ts';
+import { DrizzleMapRepository } from './modules/maps/map.repository.drizzle.ts';
+import { mapsPaths } from './modules/maps/maps.openapi.ts';
+import { mapsRoutes } from './modules/maps/maps.routes.ts';
+import { MapsService } from './modules/maps/maps.service.ts';
 
 export type AppOptions = {
   db: Db;
@@ -40,6 +44,7 @@ export function createApiModules({
   const campaignRepository = new DrizzleCampaignRepository(db);
   const campaignAccess = new CampaignAccess(campaignRepository);
   const campaignsService = new CampaignsService(campaignRepository, campaignAccess, usersService);
+  const mapsService = new MapsService(new DrizzleMapRepository(db), campaignAccess);
 
   return [
     { prefix: '/api/health', router: healthRoutes(), paths: healthPaths },
@@ -49,6 +54,12 @@ export function createApiModules({
       middlewares: [requireAuth(authService)],
       router: usersRoutes(usersService),
       paths: usersPaths,
+    },
+    {
+      prefix: '/api/campaigns/:campaignId/maps',
+      middlewares: [requireAuth(authService)],
+      router: mapsRoutes(mapsService),
+      paths: mapsPaths,
     },
     {
       prefix: '/api/campaigns',

@@ -24,7 +24,7 @@ export function errorResponse(description: string): ZodOpenApiResponseObject {
 }
 
 export function fullPath(prefix: string, path: string) {
-  return path === '/' ? prefix : `${prefix}${path}`;
+  return (path === '/' ? prefix : `${prefix}${path}`).replace(/:(\w+)/g, '{$1}');
 }
 
 export function createOpenApiDocument(modules: ApiModule[]) {
