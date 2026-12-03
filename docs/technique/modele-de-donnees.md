@@ -144,6 +144,7 @@ Le propriétaire d'une donnée `owner` est donné par une colonne de la table : 
 
 | Entité | Règle de visibilité |
 |---|---|
+| `map` | `active = false` : absente des projections joueurs et vue de table. |
 | `layer` de type `gm` | Le calque et tout son contenu sont `gm`. |
 | `token` | `hidden = true` ou pion sous le brouillard : absent des projections joueurs et vue de table. PV remplacés par un état approximatif (`unhurt`, `wounded`, `down`) pour les monstres. |
 | `fog_change` | Seul le résultat (zones révélées) est projeté ; jamais la position des murs ou pions sous le brouillard. |
@@ -268,7 +269,6 @@ Index : recherche du bestiaire sur `monster (creatureType, challengeRating, size
 | `description` | `text` | | |
 | `inviteCodeHash` | `text` | | Empreinte du code d'invitation en cours ; `null` : invitations fermées |
 | `inviteExpiresAt` | `timestamptz` | | |
-| `activeMapId` | `uuid` FK `map` | | Carte affichée sur la vue de table |
 | `version` | `int` | ✔ | Version de l'état de partie, reprise par les projections (ADR-0005) |
 | `nextLogSeq` | `bigint` | ✔ | Compteur du journal |
 
@@ -419,6 +419,7 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 | `backgroundAssetId` | `uuid` FK `asset` | | |
 | `backgroundOffset` | `jsonb` | | Décalage de l'image par rapport à la grille |
 | `fogEnabled` | `bool` | ✔ | |
+| `active` | `bool` | ✔ | Carte montrée aux joueurs. Plusieurs cartes peuvent être actives (groupe séparé). Un joueur ne lit que les cartes actives |
 
 Coordonnées : en cases, en nombres décimaux (un mur passe entre deux cases, un pion de taille G occupe 2 × 2 cases). Pour une grille hexagonale, coordonnées axiales.
 

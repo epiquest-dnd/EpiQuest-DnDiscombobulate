@@ -30,6 +30,7 @@ export const map = game.table(
     cellPx: integer().notNull(),
     cellFt: integer().notNull().default(5),
     fogEnabled: boolean().notNull().default(false),
+    active: boolean().notNull().default(false),
     backgroundAssetId: uuid().references(() => asset.id, { onDelete: 'set null' }),
     backgroundOffset: jsonb().$type<{ x: number; y: number }>().notNull().default({ x: 0, y: 0 }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

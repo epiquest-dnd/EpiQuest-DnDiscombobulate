@@ -103,6 +103,7 @@ export const mapSummarySchema = z
     gridType: gridTypeSchema,
     widthCells: z.int(),
     heightCells: z.int(),
+    active: z.boolean(),
     updatedAt: z.iso.datetime(),
   })
   .meta({ id: 'MapSummary' });
@@ -118,6 +119,7 @@ export const mapSchema = z
     cellPx: z.int(),
     cellFt: z.int(),
     fogEnabled: z.boolean(),
+    active: z.boolean(),
     backgroundAssetId: z.uuid().nullable(),
     backgroundOffset: pointSchema,
     createdAt: z.iso.datetime(),
