@@ -1,8 +1,10 @@
-# EpiQuest
+# Discombobulate
 
 [![CI](https://github.com/epiquest-dnd/EpiQuest-DnDiscombobulate/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/epiquest-dnd/EpiQuest-DnDiscombobulate/actions/workflows/ci.yml)
 
-Table de jeu de rôle virtuelle pour la 5e édition, à utiliser autour d'une vraie table. Le maître du jeu pilote la partie sur son écran, et une vue joueurs affichée sur un second écran montre uniquement ce que les personnages peuvent voir.
+Discombobulate (DnDiscombobulate, « Do Not Discombobulate », sur la page d'accueil) est une table de jeu de rôle virtuelle pour la 5e édition, à utiliser autour d'une vraie table. Le maître du jeu pilote la partie sur son écran, et une vue joueurs affichée sur un second écran montre uniquement ce que les personnages peuvent voir.
+
+EpiQuest reste le nom du projet, de l'organisation GitHub et du dépôt. Projet non officiel, ni approuvé ni sponsorisé par Wizards of the Coast.
 
 > Projet en cours de cadrage : le produit n'existe pas encore. Les sections ci-dessous seront complétées au fil des milestones.
 

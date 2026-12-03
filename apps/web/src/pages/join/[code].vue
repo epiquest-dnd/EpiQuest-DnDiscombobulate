@@ -14,7 +14,7 @@ const heading = ref<HTMLElement | null>(null);
 const error = ref<string | null>(null);
 
 onMounted(() => {
-  document.title = t('campaigns.join.pageTitle');
+  document.title = t('app.pageTitle', { page: t('campaigns.join.pageTitle') });
   heading.value?.focus();
   void join();
 });
@@ -43,7 +43,7 @@ async function join() {
 
 <style scoped>
 .join {
-  min-height: 100vh;
+  flex-grow: 1;
   box-sizing: border-box;
   max-width: 560px;
   padding: 32px clamp(16px, 8vw, 120px);

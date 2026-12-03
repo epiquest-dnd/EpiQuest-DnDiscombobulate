@@ -33,5 +33,11 @@ describe('App', () => {
     expect(router.currentRoute.value.path).toBe('/login');
     expect(router.currentRoute.value.query.redirect).toBe('/');
     expect(wrapper.get('main h1').text()).toBe('Sign in to roll');
+    expect(document.title).toBe('Sign in · Discombobulate');
+    expect(wrapper.get('.brand__name [aria-hidden="true"]').text()).toBe('DnDiscombobulate');
+    expect(wrapper.get('.visually-hidden').text()).toBe('Do Not Discombobulate');
+    expect(wrapper.get('footer').text()).toBe(
+      'Unofficial project, not approved or sponsored by Wizards of the Coast.',
+    );
   });
 });

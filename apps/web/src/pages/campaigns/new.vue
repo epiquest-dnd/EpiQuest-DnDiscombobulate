@@ -29,7 +29,7 @@ const messages = computed(() => ({
 }));
 
 onMounted(() => {
-  document.title = t('campaigns.new.pageTitle');
+  document.title = t('app.pageTitle', { page: t('campaigns.new.pageTitle') });
   heading.value?.focus();
 });
 
@@ -108,7 +108,7 @@ async function submit() {
 
 <style scoped>
 .campaign-new {
-  min-height: 100vh;
+  flex-grow: 1;
   box-sizing: border-box;
   max-width: 560px;
   padding: 32px clamp(16px, 8vw, 120px);
