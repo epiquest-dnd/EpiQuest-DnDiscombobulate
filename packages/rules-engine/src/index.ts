@@ -2,3 +2,5 @@ export { abilityModifier } from './abilities.ts';
 export { DICE_LIMITS, diceErrorMessage, matchingFaces, parseDice } from './dice/dice.parser.ts';
 export { DICE_ERROR_CODES } from './dice/dice.types.ts';
 export type * from './dice/dice.types.ts';
+export { computeCharacter, proficiencyBonusAt } from './character/compute.ts';
+export type * from './character/character.types.ts';

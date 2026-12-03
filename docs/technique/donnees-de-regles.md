@@ -64,10 +64,10 @@ Principe : **aucun texte affichable dans `data`** (modèle de données §2). Les
 
 | Table | `data` | `rule_text.extra` |
 |---|---|---|
-| `species` | `sizes` (taille par défaut en tête), `traits[]` (`id`, `type`, `order`), `subspeciesOf` | `traits` : nom et texte de chaque trait |
-| `class` | `casterType`, `savingThrows`, `features[]` : `id` (clé Open5e), `type`, `levels` (niveaux où elle est gagnée), `table` (colonne de la table de classe par niveau) | `features` : nom, texte, précisions par niveau ; `hitPoints` |
+| `species` | `sizes` (taille par défaut en tête), `hpBonusPerLevel` (Ténacité naine), `traits[]` (`id`, `type`, `order`), `subspeciesOf` | `traits` : nom et texte de chaque trait |
+| `class` | `casterType`, `savingThrows`, `skillChoices` (`{ count, options }`), `armorTraining` (`light`, `medium`, `heavy`, `shield`), `unarmoredDefense` (`{ abilities, shieldAllowed }` ou `null`), `progression` (par niveau 1 à 20 : `proficiencyBonus`, `spellSlots` des niveaux 1 à 9, `pactMagic`, `cantrips`, `preparedSpells`), `features[]` : `id` (clé Open5e), `type`, `levels` (niveaux où elle est gagnée), `table` (colonne de la table de classe par niveau) | `features` : nom, texte, précisions par niveau ; `hitPoints` |
 | `subclass` | `features[]`, comme `class` | `features` |
-| `feat` | `benefitCount` ; `prerequisite` (colonne) : `{ level }` quand le prérequis a un niveau | `prerequisite`, `benefits` |
+| `feat` | `benefitCount`, `initiativeBonus` (`proficiencyBonus` pour Vigilant) ; `prerequisite` (colonne) : `{ level }` quand le prérequis a un niveau | `prerequisite`, `benefits` |
 | `background` | `abilityScores`, `skillProficiencies`, `featOption` (`cleric` pour « Magic Initiate (Cleric) ») ; `feat_id` (colonne) | un texte par avantage (`equipment`, `tool_proficiency`…) |
 | `spell` | `castingTime`, `range`, `components`, `duration`, `savingThrow`, `attackRoll`, `damageRoll`, `damageTypes`, `shape`, `castingOptions` (valeurs par niveau d'emplacement) | `higherLevel`, `range`, `material`, `reactionCondition` |
 | `item` | `sourceCategory` (catégorie Open5e, plus fine que `category`), `weapon` (dés, type de dégâts, portées, propriétés et bottes), `armor` (CA de base, modificateur de Dex et son plafond, Force requise, désavantage en Discrétion) | `attunement`, `weaponProperties` |
@@ -82,6 +82,11 @@ Principe : **aucun texte affichable dans `data`** (modèle de données §2). Les
 |---|---|
 | Une même clé pour deux types : `srd-2024_shield` (sort et objet), `srd-2024_druid` (classe et monstre), six montures (objet et monstre) | Clé (`kind`, `id`) dans `rule_entry` et `rule_text` |
 | Tous les objets ont la taille `tiny` | Taille des objets ignorée |
+| Sauvegardes fausses dans le champ `saving_throws` : Guerrier (Dex au lieu de Con), Moine (Sag au lieu de For) | Lues dans le tableau « Core Traits » de la classe, qui reprend le texte du SRD |
+| Le bouclier est rangé parmi les armures lourdes (`heavy`, CA de base 2) | Catégorie `shield` : il s'ajoute à l'armure au lieu de la remplacer |
+| Lignes des tables de classe dans le désordre (niveaux 1, 10, 11…, puis 2), parfois répétées | Remises dans l'ordre ; pour un niveau répété, la dernière ligne compte |
+| Fautes de frappe dans les tableaux de classe (« Na ture », « In sight ») | Noms de compétences comparés sans les espaces |
+| Compétences au choix, formation aux armures, Défense sans armure, Ténacité naine, bonus de Vigilant : seulement en texte | Lus dans le texte avec des expressions précises ; un texte inattendu arrête l'import (compétences) ou laisse la donnée vide |
 | Les objets magiques ont un prix de 0 | `cost_cp` à `null` |
 | Le type de dégâts d'une attaque de monstre est parfois dans `extra_damage_type` | Repris comme type principal quand il n'y a pas de dégâts supplémentaires |
 | Caractéristique d'incantation donnée seulement dans le texte (« Charisma is the spellcasting ability… ») | Lue dans le texte de la capacité *Spellcasting* ou *Pact Magic* |

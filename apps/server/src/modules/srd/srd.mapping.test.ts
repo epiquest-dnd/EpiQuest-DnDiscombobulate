@@ -1,3 +1,4 @@
+import type { ClassRules } from '@epiquest/rules-engine';
 import { describe, expect, it } from 'vitest';
 import { keepSrd, readCache, type RawEntry } from './srd.cache.ts';
 import {
@@ -140,6 +141,92 @@ describe('conversion', () => {
       ['srd-2024_aboleth.tentacle', 'name'],
       'Tentacle',
     );
+  });
+
+  describe('données des classes pour le moteur de règles (#28, #118)', () => {
+    const classData = (key: string) => {
+      const entry = mapClass(find(cache.resources.classes, key));
+      if (entry.kind !== 'class') throw new Error(`${key} is not a class`);
+      // Les champs lus par le moteur (srd.rules.ts).
+      return entry.data as unknown as ClassRules;
+    };
+
+    it('lit les sauvegardes dans le tableau du SRD, pas dans le champ faux d’Open5e', () => {
+      expect(classData('srd-2024_fighter').savingThrows).toEqual(['STR', 'CON']);
+      expect(classData('srd-2024_monk').savingThrows).toEqual(['STR', 'DEX']);
+      expect(classData('srd-2024_wizard').savingThrows).toEqual(['INT', 'WIS']);
+    });
+
+    it('lit les compétences au choix, malgré les fautes de frappe d’Open5e', () => {
+      // « In sight » dans le tableau du Magicien, « Na ture » dans celui du Druide.
+      expect(classData('srd-2024_wizard').skillChoices).toEqual({
+        count: 2,
+        options: [
+          'arcana',
+          'history',
+          'insight',
+          'investigation',
+          'medicine',
+          'nature',
+          'religion',
+        ],
+      });
+      expect(classData('srd-2024_druid').skillChoices.options).toContain('nature');
+      expect(classData('srd-2024_bard').skillChoices).toMatchObject({ count: 3 });
+      expect(classData('srd-2024_bard').skillChoices.options).toHaveLength(18);
+    });
+
+    it('lit la formation aux armures et la Défense sans armure', () => {
+      expect(classData('srd-2024_fighter').armorTraining).toEqual([
+        'light',
+        'medium',
+        'heavy',
+        'shield',
+      ]);
+      expect(classData('srd-2024_wizard').armorTraining).toEqual([]);
+      expect(classData('srd-2024_barbarian').unarmoredDefense).toEqual({
+        abilities: ['DEX', 'CON'],
+        shieldAllowed: true,
+      });
+      expect(classData('srd-2024_monk').unarmoredDefense).toEqual({
+        abilities: ['DEX', 'WIS'],
+        shieldAllowed: false,
+      });
+      expect(classData('srd-2024_fighter').unarmoredDefense).toBeNull();
+    });
+
+    it('lit la progression complète du niveau 1 au niveau 20, lignes remises dans l’ordre', () => {
+      const wizard = classData('srd-2024_wizard').progression;
+      expect(wizard.proficiencyBonus).toEqual([
+        2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
+      ]);
+      expect(wizard.spellSlots?.[0]).toEqual([2, 0, 0, 0, 0, 0, 0, 0, 0]);
+      expect(wizard.spellSlots?.[19]).toEqual([4, 3, 3, 3, 3, 2, 2, 1, 1]);
+      expect(wizard.cantrips?.slice(0, 4)).toEqual([3, 3, 3, 4]);
+      expect(wizard.pactMagic).toBeNull();
+      const warlock = classData('srd-2024_warlock').progression;
+      expect(warlock.spellSlots).toBeNull();
+      expect(warlock.pactMagic?.slots.slice(0, 5)).toEqual([1, 2, 2, 2, 2]);
+      expect(warlock.pactMagic?.slotLevel.slice(0, 9)).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5]);
+      expect(classData('srd-2024_fighter').progression.spellSlots).toBeNull();
+    });
+  });
+
+  it('range le bouclier à part, pas parmi les armures lourdes comme Open5e', () => {
+    const entries = mapCache(cache.resources);
+    const shield = entries.find((e) => e.kind === 'item' && e.id === 'srd-2024_shield');
+    expect(shield?.data.armor).toMatchObject({ category: 'shield', acBase: 2 });
+  });
+
+  it('lit la Ténacité naine et le bonus d’initiative de Vigilant', () => {
+    expect(mapSpecies(find(cache.resources.species, 'srd-2024_dwarf')).data.hpBonusPerLevel).toBe(
+      1,
+    );
+    expect(mapSpecies(find(cache.resources.species, 'srd-2024_elf')).data.hpBonusPerLevel).toBe(0);
+    const entries = mapCache(cache.resources);
+    const feat = (id: string) => entries.find((e) => e.kind === 'feat' && e.id === id)?.data;
+    expect(feat('srd-2024_alert')).toMatchObject({ initiativeBonus: 'proficiencyBonus' });
+    expect(feat('srd-2024_skilled')).toMatchObject({ initiativeBonus: null });
   });
 
   it("trouve la caractéristique d'incantation, y compris pour l'Occultiste", () => {
