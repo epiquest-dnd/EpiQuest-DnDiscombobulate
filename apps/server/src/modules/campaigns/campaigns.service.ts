@@ -1,5 +1,6 @@
 import type { UsersService } from '../users/users.service.ts';
 import type { CampaignRepository } from './campaign.repository.ts';
+import type { CampaignAccess } from './campaigns.access.ts';
 import type {
   Campaign,
   CampaignChanges,
@@ -13,22 +14,24 @@ import {
   AlreadyMemberError,
   CampaignNotFoundError,
   InvalidInviteCodeError,
-  NotGameMasterError,
 } from './campaigns.errors.ts';
 import { hashSessionToken } from '../auth/auth.crypto.ts';
 import { generateInviteCode, INVITE_TTL_MS, normalizeInviteCode } from './campaigns.invite.ts';
 
 export class CampaignsService {
   private readonly campaignRepository: CampaignRepository;
+  private readonly campaignAccess: CampaignAccess;
   private readonly usersService: UsersService;
   private readonly now: () => Date;
 
   constructor(
     campaignRepository: CampaignRepository,
+    campaignAccess: CampaignAccess,
     usersService: UsersService,
     now: () => Date = () => new Date(),
   ) {
     this.campaignRepository = campaignRepository;
+    this.campaignAccess = campaignAccess;
     this.usersService = usersService;
     this.now = now;
   }
@@ -55,27 +58,15 @@ export class CampaignsService {
     return campaigns;
   }
 
-  async getForMember(
-    campaignId: string,
-    userId: string,
-  ): Promise<{ campaign: Campaign; role: CampaignMember['role'] }> {
-    const member = await this.campaignRepository.findMember(campaignId, userId);
-    if (!member) {
-      throw new CampaignNotFoundError();
-    }
-    const campaign = await this.campaignRepository.findById(campaignId);
-
-    if (!campaign) {
-      throw new CampaignNotFoundError();
-    }
-    return { campaign, role: member.role };
+  async getForMember(campaignId: string, userId: string): Promise<UserCampaign> {
+    return this.campaignAccess.requireMember(campaignId, userId);
   }
 
   async listMembers(
     campaignId: string,
     userId: string,
   ): Promise<(CampaignMember & { displayName: string })[]> {
-    await this.getForMember(campaignId, userId);
+    await this.campaignAccess.requireMember(campaignId, userId);
     const members = await this.campaignRepository.listMembers(campaignId);
 
     return Promise.all(
@@ -87,7 +78,7 @@ export class CampaignsService {
   }
 
   async update(campaignId: string, userId: string, changes: CampaignChanges): Promise<Campaign> {
-    await this.requireGameMaster(campaignId, userId);
+    await this.campaignAccess.requireGameMaster(campaignId, userId);
     const campaign = await this.campaignRepository.update(campaignId, changes);
     if (!campaign) {
       throw new CampaignNotFoundError();
@@ -96,7 +87,7 @@ export class CampaignsService {
   }
 
   async createInvitation(campaignId: string, userId: string): Promise<Invitation> {
-    await this.requireGameMaster(campaignId, userId);
+    await this.campaignAccess.requireGameMaster(campaignId, userId);
     const expiresAt = new Date(this.now().getTime() + INVITE_TTL_MS);
     const code = generateInviteCode();
     await this.campaignRepository.setInvite(
@@ -108,7 +99,7 @@ export class CampaignsService {
   }
 
   async closeInvitations(campaignId: string, userId: string): Promise<void> {
-    await this.requireGameMaster(campaignId, userId);
+    await this.campaignAccess.requireGameMaster(campaignId, userId);
     await this.campaignRepository.setInvite(campaignId, null, null);
   }
 
@@ -130,14 +121,6 @@ export class CampaignsService {
       });
     } catch (error) {
       if (!(error instanceof AlreadyMemberError)) throw error;
-    }
-    return campaign;
-  }
-
-  private async requireGameMaster(campaignId: string, userId: string): Promise<Campaign> {
-    const { campaign, role } = await this.getForMember(campaignId, userId);
-    if (role !== 'gm') {
-      throw new NotGameMasterError();
     }
     return campaign;
   }

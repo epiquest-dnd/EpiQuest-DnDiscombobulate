@@ -3,58 +3,19 @@ import {
   joinCampaignInputSchema,
   updateCampaignInputSchema,
 } from '@epiquest/shared';
-import { Router, type ErrorRequestHandler, type Request, type Response } from 'express';
-import { z } from 'zod';
-import { HttpError, validationError } from '../../http/http-error.ts';
-import {
-  CampaignNotFoundError,
-  InvalidInviteCodeError,
-  NotGameMasterError,
-} from './campaigns.errors.ts';
+import { Router, type ErrorRequestHandler } from 'express';
+import { validationError } from '../../http/http-error.ts';
+import { currentUserId } from '../auth/auth.middleware.ts';
+import { campaignHttpError, campaignIdParam } from './campaigns.http.ts';
 import type { CampaignsService } from './campaigns.service.ts';
 import type { Campaign } from './campaigns.types.ts';
-
-const campaignIdSchema = z.uuid();
-
-function currentUserId(res: Response): string {
-  const userId: unknown = res.locals.userId;
-  if (typeof userId !== 'string') {
-    throw new HttpError(401, 'auth.unauthenticated', 'Missing, invalid or expired session');
-  }
-  return userId;
-}
-
-function campaignIdParam(req: Request): string {
-  const campaignId = campaignIdSchema.safeParse(req.params.campaignId);
-  if (!campaignId.success) {
-    throw new CampaignNotFoundError();
-  }
-  return campaignId.data;
-}
 
 function toCampaignDto({ nextLogSeq: _nextLogSeq, ...campaign }: Campaign) {
   return campaign;
 }
 
-function toHttpError(error: unknown): unknown {
-  if (error instanceof CampaignNotFoundError) {
-    return new HttpError(404, 'campaigns.notFound', 'Campaign not found', { cause: error });
-  }
-  if (error instanceof NotGameMasterError) {
-    return new HttpError(403, 'campaigns.gameMasterOnly', 'Only the game master can do this', {
-      cause: error,
-    });
-  }
-  if (error instanceof InvalidInviteCodeError) {
-    return new HttpError(404, 'campaigns.invalidInviteCode', 'Invite code unknown or expired', {
-      cause: error,
-    });
-  }
-  return error;
-}
-
 const translateErrors: ErrorRequestHandler = (error, _req, _res, next) => {
-  next(toHttpError(error));
+  next(campaignHttpError(error));
 };
 
 export function campaignsRoutes(campaignsService: CampaignsService) {

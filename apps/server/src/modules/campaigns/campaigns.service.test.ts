@@ -11,6 +11,7 @@ import {
   InvalidInviteCodeError,
   NotGameMasterError,
 } from './campaigns.errors.ts';
+import { CampaignAccess } from './campaigns.access.ts';
 import { INVITE_TTL_MS, normalizeInviteCode } from './campaigns.invite.ts';
 import { CampaignsService } from './campaigns.service.ts';
 import type { Campaign, CampaignChanges, CampaignMember } from './campaigns.types.ts';
@@ -109,6 +110,7 @@ const START = new Date('2026-12-02T10:00:00Z');
 let now: Date;
 let users: InMemoryUserRepository;
 let campaigns: InMemoryCampaignRepository;
+let access: CampaignAccess;
 let service: CampaignsService;
 
 async function newUser(id: string, displayName: string) {
@@ -129,7 +131,8 @@ beforeEach(async () => {
   now = START;
   users = new InMemoryUserRepository();
   campaigns = new InMemoryCampaignRepository();
-  service = new CampaignsService(campaigns, new UsersService(users), () => now);
+  access = new CampaignAccess(campaigns);
+  service = new CampaignsService(campaigns, access, new UsersService(users), () => now);
   await newUser('gm', 'Gina');
   await newUser('player', 'Pablo');
   await newUser('stranger', 'Sam');
@@ -200,6 +203,18 @@ describe("CampaignsService : contrôle d'accès", () => {
       NotGameMasterError,
     );
     expect((await service.getForMember(campaign.id, 'gm')).campaign.name).toBe('The Lost Mine');
+  });
+
+  it('CampaignAccess vérifie le rôle de MJ pour les autres modules', async () => {
+    const campaign = await campaignWithPlayer();
+
+    expect((await access.requireGameMaster(campaign.id, 'gm')).id).toBe(campaign.id);
+    await expect(access.requireGameMaster(campaign.id, 'player')).rejects.toThrow(
+      NotGameMasterError,
+    );
+    await expect(access.requireGameMaster(campaign.id, 'stranger')).rejects.toThrow(
+      CampaignNotFoundError,
+    );
   });
 
   it('laisse un joueur lire la campagne et ses membres avec leur nom', async () => {
