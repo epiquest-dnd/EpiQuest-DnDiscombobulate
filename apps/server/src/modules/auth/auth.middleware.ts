@@ -1,4 +1,4 @@
-import type { Request, RequestHandler } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import { HttpError } from '../../http/http-error.ts';
 import type { AuthService } from './auth.service.ts';
 
@@ -29,4 +29,12 @@ export function requireAuth(authService: AuthService): RequestHandler {
     res.locals.userId = session.userId;
     next();
   };
+}
+
+export function currentUserId(res: Response): string {
+  const userId: unknown = res.locals.userId;
+  if (typeof userId !== 'string') {
+    throw new HttpError(401, 'auth.unauthenticated', 'Missing, invalid or expired session');
+  }
+  return userId;
 }

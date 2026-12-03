@@ -1,0 +1,1 @@
+ALTER TABLE "game"."map" ADD COLUMN "active" boolean DEFAULT false NOT NULL;
