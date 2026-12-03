@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
@@ -18,6 +18,7 @@ import FormField from '../components/FormField.vue';
 import HexArt from '../components/HexArt.vue';
 import HexBackdrop from '../components/HexBackdrop.vue';
 import PasswordInput from '../components/PasswordInput.vue';
+import { redirectQuery, safeRedirect } from '../redirect.ts';
 import { register } from '../session.ts';
 
 definePage({ meta: { guestOnly: true } });
@@ -30,6 +31,7 @@ const FIELDS: Field[] = ['displayName', 'email', 'password'];
 
 const { t } = useI18n();
 const router = useRouter();
+const route = useRoute();
 
 const heading = ref<HTMLElement | null>(null);
 const summary = ref<InstanceType<typeof FormErrorSummary> | null>(null);
@@ -115,7 +117,7 @@ async function submit() {
   } finally {
     pending.value = false;
   }
-  await router.replace('/');
+  await router.replace(safeRedirect(route.query.redirect));
 }
 </script>
 
@@ -190,7 +192,9 @@ async function submit() {
 
       <p>
         {{ t('auth.register.haveAccount') }}
-        <RouterLink to="/login">{{ t('auth.register.signIn') }}</RouterLink>
+        <RouterLink :to="{ path: '/login', query: redirectQuery(route.query) }">{{
+          t('auth.register.signIn')
+        }}</RouterLink>
       </p>
     </section>
     <HexArt class="register__art" :tilt="14" />

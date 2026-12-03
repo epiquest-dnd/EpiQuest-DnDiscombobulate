@@ -38,11 +38,32 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/campaigns/[campaignId]': RouteRecordInfo<
+      '/campaigns/[campaignId]',
+      '/campaigns/:campaignId',
+      { campaignId: ParamValue<true> },
+      { campaignId: ParamValue<false> },
+      | never
+    >,
+    '/campaigns/new': RouteRecordInfo<
+      '/campaigns/new',
+      '/campaigns/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/design-system': RouteRecordInfo<
       '/design-system',
       '/design-system',
       Record<never, never>,
       Record<never, never>,
+      | never
+    >,
+    '/join/[code]': RouteRecordInfo<
+      '/join/[code]',
+      '/join/:code',
+      { code: ParamValue<true> },
+      { code: ParamValue<false> },
       | never
     >,
     '/login': RouteRecordInfo<
@@ -80,6 +101,22 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/campaigns/[campaignId].vue': {
+      routes:
+        | '/campaigns/[campaignId]'
+      views:
+        | never
+      pathParamNames:
+        | 'campaignId'
+    }
+    'src/pages/campaigns/new.vue': {
+      routes:
+        | '/campaigns/new'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/design-system.vue': {
       routes:
         | '/design-system'
@@ -87,6 +124,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | never
+    }
+    'src/pages/join/[code].vue': {
+      routes:
+        | '/join/[code]'
+      views:
+        | never
+      pathParamNames:
+        | 'code'
     }
     'src/pages/login.vue': {
       routes:

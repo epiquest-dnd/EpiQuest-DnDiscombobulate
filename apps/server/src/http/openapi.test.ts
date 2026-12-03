@@ -14,7 +14,9 @@ type RouteLayer = { route?: { path: string; methods: Record<string, boolean> } }
 function routesOf(stack: RouteLayer[], prefix: string) {
   return stack.flatMap(({ route }) =>
     route
-      ? Object.keys(route.methods).map((method) => `${method} ${fullPath(prefix, route.path)}`)
+      ? Object.keys(route.methods).map(
+          (method) => `${method} ${fullPath(prefix, route.path).replace(/:(\w+)/g, '{$1}')}`,
+        )
       : [],
   );
 }

@@ -10,9 +10,8 @@
     "showPassword": "Show password"
   },
   "home": {
-    "pageTitle": "Home",
+    "pageTitle": "Your campaigns",
     "greeting": "Welcome, {name}",
-    "placeholder": "Your campaigns will appear here.",
     "signOut": "Sign out"
   },
   "auth": {
@@ -57,6 +56,81 @@
     "weakPassword": "Use between {min} and {max} characters.",
     "emailTaken": "An account already uses this email.",
     "unauthenticated": "Sign in to continue."
+  },
+  "campaigns": {
+    "roles": {
+      "gm": "Game master",
+      "player": "Player"
+    },
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "descriptionHint": "Optional. Your players will see it.",
+      "code": "Invite code",
+      "codeHint": "8 characters, like K7QM-4XPR."
+    },
+    "validation": {
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use {max} characters or fewer.",
+      "descriptionTooLong": "Use {max} characters or fewer.",
+      "codeRequired": "Enter the invite code."
+    },
+    "list": {
+      "title": "Your campaigns",
+      "loading": "Loading your campaigns…",
+      "empty": "You're not in any campaign yet. Create one, or join with a code from your game master.",
+      "create": "Create a campaign"
+    },
+    "join": {
+      "title": "Join a campaign",
+      "submit": "Join",
+      "submitting": "Joining…",
+      "pageTitle": "Joining a campaign",
+      "joining": "Joining the campaign…",
+      "back": "Back to your campaigns"
+    },
+    "new": {
+      "pageTitle": "New campaign",
+      "title": "New campaign",
+      "submit": "Create campaign",
+      "submitting": "Creating…",
+      "cancel": "Cancel"
+    },
+    "detail": {
+      "loading": "Loading the campaign…",
+      "back": "Your campaigns",
+      "yourRole": "You are the {role}.",
+      "noDescription": "No description yet.",
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saved": "Campaign updated.",
+      "members": "Members",
+      "joinedOn": "Joined {date}",
+      "editTitle": "Edit the campaign"
+    },
+    "invite": {
+      "title": "Invite players",
+      "intro": "Share the link or the code. Anyone who has it can join as a player until it expires.",
+      "none": "No active invite.",
+      "generate": "Create an invite",
+      "regenerate": "Create a new code",
+      "regenerateHint": "The current code will stop working.",
+      "code": "Code",
+      "link": "Link",
+      "copyCode": "Copy code",
+      "copyLink": "Copy link",
+      "copied": "Copied to the clipboard.",
+      "expires": "Valid until {date}.",
+      "close": "Stop invitations",
+      "closed": "Invitations are closed. The old code no longer works.",
+      "active": "An invite is active until {date}. Create a new code to share it again."
+    },
+    "notFound": "This campaign doesn't exist, or you're not part of it.",
+    "gameMasterOnly": "Only the game master can do this.",
+    "invalidInviteCode": "This invite code is invalid or has expired. Ask your game master for a new one.",
+    "invalidInput": "Check the highlighted fields."
   },
   "users": {
     "notFound": "This account no longer exists."
