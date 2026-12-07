@@ -13,8 +13,18 @@ test.describe('connexion', () => {
     await page.goto('/');
 
     await expect(page).toHaveURL(/\/login\?redirect=/);
-    await expect(page).toHaveTitle('Sign in');
+    await expect(page).toHaveTitle('Sign in · Discombobulate');
     await expect(page.getByRole('heading', { level: 1, name: 'Sign in to roll' })).toBeFocused();
+  });
+
+  test('affiche le nom du produit et la mention non officielle', async ({ page }) => {
+    await page.goto('/login');
+
+    await expect(page.getByText('DnDiscombobulate', { exact: true })).toBeVisible();
+    await expect(page.getByText('Do Not Discombobulate', { exact: true })).toBeAttached();
+    await expect(page.getByRole('contentinfo')).toHaveText(
+      'Unofficial project, not approved or sponsored by Wizards of the Coast.',
+    );
   });
 
   test('connecte un compte et revient sur la page demandée', async ({ page, request }) => {

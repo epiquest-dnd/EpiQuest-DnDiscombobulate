@@ -9,7 +9,7 @@ Chaque rubrique est écrite au fil des issues par la personne qui code la partie
 | Décisions (ADR) | [adr/](adr/) | 7 acceptées, 1 proposée (ADR-0008) |
 | Modèle de données | [modele-de-donnees.md](modele-de-donnees.md) | v1, en relecture |
 | Données de règles | [donnees-de-regles.md](donnees-de-regles.md) | Import du SRD (#20) ; schémas des actions avec #38 |
-| Moteur de règles | [format-des-regles.md](format-des-regles.md) + `moteur-de-regles.md` | Format en brouillon |
+| Moteur de règles | [moteur-de-regles.md](moteur-de-regles.md) + [format-des-regles.md](format-des-regles.md) | Fiche de personnage v1 (#28, #118) ; format des actions en brouillon |
 | Dés | [des.md](des.md) | Analyseur v1 (#21) ; lancer (#26) et probabilités à écrire |
 | Cartes et vision | `cartes-et-vision.md` | À créer (M2-M3) |
 | Synchronisation des vues | `synchronisation.md` | À créer (M3) |

@@ -1,9 +1,12 @@
 {
   "app": {
-    "title": "EpiQuest",
     "tagline": "A virtual tabletop for 5th edition, played around a real table.",
     "brand": "Discombobulate",
-    "kind": "Virtual tabletop"
+    "brandLong": "DnDiscombobulate",
+    "brandLongLabel": "Do Not Discombobulate",
+    "pageTitle": "{page} · @:app.brand",
+    "kind": "Virtual tabletop",
+    "disclaimer": "Unofficial project, not approved or sponsored by Wizards of the Coast."
   },
   "form": {
     "errorSummary": "{count} problem to fix | {count} problems to fix",

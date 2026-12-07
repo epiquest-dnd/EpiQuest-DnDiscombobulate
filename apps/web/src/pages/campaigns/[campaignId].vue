@@ -77,7 +77,7 @@ async function load() {
       getCampaign(campaignId),
       listMembers(campaignId),
     ]);
-    document.title = current.value.campaign.name;
+    document.title = t('app.pageTitle', { page: current.value.campaign.name });
   } catch (failure) {
     loadError.value = translate(failure);
   } finally {
@@ -120,7 +120,7 @@ async function save() {
   try {
     const campaign = await updateCampaign(current.value.campaign.id, input.data);
     current.value = { ...current.value, campaign };
-    document.title = campaign.name;
+    document.title = t('app.pageTitle', { page: campaign.name });
     editing.value = false;
     status.value = t('campaigns.detail.saved');
   } catch (failure) {
@@ -330,7 +330,7 @@ async function copy(text: string) {
 
 <style scoped>
 .campaign {
-  min-height: 100vh;
+  flex-grow: 1;
   box-sizing: border-box;
   max-width: 720px;
   padding: 32px clamp(16px, 8vw, 120px);
