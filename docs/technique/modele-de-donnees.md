@@ -38,7 +38,7 @@ erDiagram
     IMPORT_VERSION ||--o{ RULE_ENTRY : "a importé"
     RULE_ENTRY ||--o{ RULE_TEXT : "textes par langue"
     RULE_ENTRY ||--o| SPECIES : ""
-    RULE_ENTRY ||--o| CLASS : ""
+    RULE_ENTRY ||--o| CHARACTER_CLASS : ""
     RULE_ENTRY ||--o| SUBCLASS : ""
     RULE_ENTRY ||--o| BACKGROUND : ""
     RULE_ENTRY ||--o| FEAT : ""
@@ -46,8 +46,8 @@ erDiagram
     RULE_ENTRY ||--o| ITEM : ""
     RULE_ENTRY ||--o| MONSTER : ""
     RULE_ENTRY ||--o| CONDITION : ""
-    CLASS ||--o{ SUBCLASS : "se spécialise en"
-    CLASS ||--o{ CLASS_SPELL : "liste de sorts"
+    CHARACTER_CLASS ||--o{ SUBCLASS : "se spécialise en"
+    CHARACTER_CLASS ||--o{ CLASS_SPELL : "liste de sorts"
     SPELL ||--o{ CLASS_SPELL : "accessible à"
     BACKGROUND }o--o| FEAT : "don d'origine"
 ```
@@ -58,7 +58,7 @@ erDiagram
 
 ## 4. Données de partie
 
-Le schéma est découpé en deux vues pour rester lisible. `SPECIES`, `CLASS`, `SPELL`, `ITEM`, `MONSTER`… sont des entités de règles (section 3).
+Le schéma est découpé en deux vues pour rester lisible. `SPECIES`, `CHARACTER_CLASS`, `SPELL`, `ITEM`, `MONSTER`… sont des entités de règles (section 3).
 
 ### 4.1 Comptes, campagnes et personnages
 
@@ -74,7 +74,7 @@ erDiagram
     CHARACTER }o--|| SPECIES : "espèce"
     CHARACTER }o--|| BACKGROUND : "historique"
     CHARACTER ||--o{ CHARACTER_LEVEL : "niveaux gagnés"
-    CHARACTER_LEVEL }o--|| CLASS : "dans la classe"
+    CHARACTER_LEVEL }o--|| CHARACTER_CLASS : "dans la classe"
     CHARACTER_LEVEL }o--o| SUBCLASS : "sous-classe choisie"
     CHARACTER ||--o{ KNOWN_SPELL : "connaît"
     KNOWN_SPELL }o--|| SPELL : "sort"
@@ -91,11 +91,11 @@ erDiagram
 ```mermaid
 erDiagram
     CAMPAIGN ||--o{ MAP : "contient"
-    MAP ||--|{ LAYER : "fond, décor, pions, MJ"
+    MAP ||--|{ MAP_LAYER : "fond, décor, pions, MJ"
     MAP }o--o| ASSET : "image de fond"
-    LAYER ||--o{ MAP_OBJECT : "décor"
+    MAP_LAYER ||--o{ MAP_OBJECT : "décor"
     MAP_OBJECT }o--o| ASSET : "image"
-    LAYER ||--o{ TOKEN : "pions"
+    MAP_LAYER ||--o{ TOKEN : "pions"
     TOKEN }o--o| CHARACTER : "représente"
     TOKEN }o--o| MONSTER : "représente"
     MAP ||--o{ WALL : "murs et portes"
@@ -144,7 +144,8 @@ Le propriétaire d'une donnée `owner` est donné par une colonne de la table : 
 
 | Entité | Règle de visibilité |
 |---|---|
-| `layer` de type `gm` | Le calque et tout son contenu sont `gm`. |
+| `map` | `active = false` : absente des projections joueurs et vue de table. |
+| `map_layer` de type `gm` | Le calque et tout son contenu sont `gm`. |
 | `token` | `hidden = true` ou pion sous le brouillard : absent des projections joueurs et vue de table. PV remplacés par un état approximatif (`unhurt`, `wounded`, `down`) pour les monstres. |
 | `fog_change` | Seul le résultat (zones révélées) est projeté ; jamais la position des murs ou pions sous le brouillard. |
 | `roll` | `public` ; `owner` (jet secret d'un joueur, vu par lui et le MJ) ; `gm` (jet caché du MJ, vu par lui seul). |
@@ -268,7 +269,6 @@ Index : recherche du bestiaire sur `monster (creatureType, challengeRating, size
 | `description` | `text` | | |
 | `inviteCodeHash` | `text` | | Empreinte du code d'invitation en cours ; `null` : invitations fermées |
 | `inviteExpiresAt` | `timestamptz` | | |
-| `activeMapId` | `uuid` FK `map` | | Carte affichée sur la vue de table |
 | `version` | `int` | ✔ | Version de l'état de partie, reprise par les projections (ADR-0005) |
 | `nextLogSeq` | `bigint` | ✔ | Compteur du journal |
 
@@ -325,11 +325,14 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
 | `campaignId` | `uuid` FK `campaign` | ✔ | |
-| `uploadedBy` | `uuid` FK `app_user` | ✔ | |
+| `uploadedBy` | `uuid` FK `app_user` | | Auteur de l'import ; `null` si son compte est supprimé, l'image reste à la campagne |
 | `mimeType` | `text` | ✔ | Liste blanche : PNG, JPEG, WebP |
 | `sizeBytes` | `int` | ✔ | Taille plafonnée |
 | `sha256` | `text` | ✔ | Nom du fichier sur disque (hors de la base) |
 | `credit` | `text` | ✔ | Auteur et licence (visuels libres et crédités, §01-C) |
+| `createdAt` | `timestamptz` | ✔ | |
+
+Un même fichier n'est enregistré qu'une fois par campagne (index unique sur `campaignId`, `sha256`). Plusieurs campagnes peuvent partager le même fichier sur disque : avant de le supprimer, vérifier qu'aucune autre ligne ne le référence. L'import des fichiers arrive avec l'éditeur web des cartes (#119).
 
 ### 6.3 Personnages
 
@@ -416,13 +419,16 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 | `widthCells` / `heightCells` | `int` | ✔ | Taille de la carte en cases |
 | `cellPx` | `int` | ✔ | Taille d'une case sur l'image de fond |
 | `cellFt` | `int` | ✔ | 5 par défaut |
-| `backgroundAssetId` | `uuid` FK `asset` | | |
-| `backgroundOffset` | `jsonb` | | Décalage de l'image par rapport à la grille |
+| `backgroundAssetId` | `uuid` FK `asset` | | `null` si l'image est supprimée |
+| `backgroundOffset` | `jsonb` | ✔ | Décalage `{ x, y }` de l'image par rapport à la grille, en cases ; `{ x: 0, y: 0 }` par défaut |
 | `fogEnabled` | `bool` | ✔ | |
+| `active` | `bool` | ✔ | Carte montrée aux joueurs. Plusieurs cartes peuvent être actives (groupe séparé). Un joueur ne lit que les cartes actives |
+
+Limites (constantes de `packages/shared`) : 1 à 200 cases de côté, `cellPx` de 20 à 512, `cellFt` de 1 à 100. Le type de grille ne change pas après la création, car les coordonnées n'ont pas le même sens sur une grille carrée et hexagonale.
 
 Coordonnées : en cases, en nombres décimaux (un mur passe entre deux cases, un pion de taille G occupe 2 × 2 cases). Pour une grille hexagonale, coordonnées axiales.
 
-#### `layer`
+#### `map_layer`
 
 Quatre calques par carte, créés avec elle.
 
@@ -438,9 +444,9 @@ Quatre calques par carte, créés avec elle.
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `layerId` | `uuid` FK `layer` | ✔ | |
+| `layerId` | `uuid` FK `map_layer` | ✔ | Calque `background`, `decor` ou `gm`, jamais `tokens`. Le client désigne le calque par son type, le serveur en déduit l'identifiant |
 | `assetId` | `uuid` FK `asset` | | Image, ou forme dessinée si `null` |
-| `shape` | `jsonb` | ✔ | Position, taille, rotation ou polygone |
+| `shape` | `jsonb` | ✔ | `{ kind: 'rect', x, y, width, height, rotation }` ou `{ kind: 'polygon', points }` (3 à 100 points), en cases |
 | `label` | `text` | | Nom lu par la vue textuelle de la carte (accessibilité) |
 
 #### `wall`
@@ -474,7 +480,7 @@ Quand l'historique devient long, le serveur peut le compacter en une seule ligne
 | Champ | Type | Obl. | Description |
 |---|---|---|---|
 | `id` | `uuid` PK | ✔ | |
-| `layerId` | `uuid` FK `layer` | ✔ | Calque `tokens` ou `gm`. La carte se déduit du calque : pas de `mapId`, pour éviter deux sources qui se contredisent |
+| `layerId` | `uuid` FK `map_layer` | ✔ | Calque `tokens` ou `gm`. La carte se déduit du calque : pas de `mapId`, pour éviter deux sources qui se contredisent |
 | `characterId` | `uuid` FK `character` | | Exactement un de `characterId` et `monsterId` (contrainte `check`) |
 | `monsterId` | `text` FK `rules.monster` | | |
 | `label` | `text` | ✔ | « Gobelin 2 » : nom distinct, lu par la vue textuelle |
