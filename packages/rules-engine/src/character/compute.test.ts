@@ -24,7 +24,10 @@ const fighter: ClassRules = {
     cantrips: null,
     preparedSpells: null,
   },
+  abilityScoreImprovementLevels: [4, 6, 8, 12, 14, 16],
 };
+
+const champion = { id: 'champion', classId: 'fighter', level: 3 };
 
 const armor = (
   id: string,
@@ -53,7 +56,8 @@ const items: Record<string, ItemRules> = {
 
 const rules: RulesLookup = {
   class: (id) => ({ fighter })[id],
-  subclass: (id) => ({ champion: { id: 'champion', classId: 'fighter', level: 3 } })[id],
+  subclass: (id) => ({ champion })[id],
+  subclassesOf: (classId) => (classId === 'fighter' ? [champion] : []),
   species: (id) =>
     ({ human: { id: 'human', sizes: ['medium', 'small'], speedFt: 30, hpBonusPerLevel: 0 } })[
       id
