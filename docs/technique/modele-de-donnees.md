@@ -327,12 +327,14 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 | `campaignId` | `uuid` FK `campaign` | ✔ | |
 | `uploadedBy` | `uuid` FK `app_user` | | Auteur de l'import ; `null` si son compte est supprimé, l'image reste à la campagne |
 | `mimeType` | `text` | ✔ | Liste blanche : PNG, JPEG, WebP |
-| `sizeBytes` | `int` | ✔ | Taille plafonnée |
+| `sizeBytes` | `int` | ✔ | 20 Mo au plus |
+| `widthPx` | `int` | ✔ | 16 384 au plus (limite WebGL) |
+| `heightPx` | `int` | ✔ | 16 384 au plus |
 | `sha256` | `text` | ✔ | Nom du fichier sur disque (hors de la base) |
 | `credit` | `text` | ✔ | Auteur et licence (visuels libres et crédités, §01-C) |
 | `createdAt` | `timestamptz` | ✔ | |
 
-Un même fichier n'est enregistré qu'une fois par campagne (index unique sur `campaignId`, `sha256`). Plusieurs campagnes peuvent partager le même fichier sur disque : avant de le supprimer, vérifier qu'aucune autre ligne ne le référence. L'import des fichiers arrive avec l'éditeur web des cartes (#119).
+Un même fichier n'est enregistré qu'une fois par campagne (index unique sur `campaignId`, `sha256`). Plusieurs campagnes peuvent partager le même fichier sur disque : avant de le supprimer, vérifier qu'aucune autre ligne ne le référence. Le fichier est servi par une route de l'API qui vérifie l'appartenance à la campagne : un joueur ne reçoit pas une image utilisée seulement sur le calque `gm`. L'import des fichiers arrive avec la partie serveur de l'éditeur de cartes (#126).
 
 ### 6.3 Personnages
 
@@ -447,6 +449,8 @@ Quatre calques par carte, créés avec elle.
 | `layerId` | `uuid` FK `map_layer` | ✔ | Calque `background`, `decor` ou `gm`, jamais `tokens`. Le client désigne le calque par son type, le serveur en déduit l'identifiant |
 | `assetId` | `uuid` FK `asset` | | Image, ou forme dessinée si `null` |
 | `shape` | `jsonb` | ✔ | `{ kind: 'rect', x, y, width, height, rotation }` ou `{ kind: 'polygon', points }` (3 à 100 points), en cases |
+| `style` | `jsonb` | | `{ stroke, fill, strokeWidth, opacity }` pour une forme dessinée : couleurs hex, `fill` peut valoir `null`, `strokeWidth` de 0 à 20, `opacity` de 0 à 1 ; `null` pour une image |
+| `zIndex` | `int` | ✔ | Ordre d'empilement dans le calque, 0 par défaut ; les objets sont renvoyés dans cet ordre |
 | `label` | `text` | | Nom lu par la vue textuelle de la carte (accessibilité) |
 
 #### `wall`
