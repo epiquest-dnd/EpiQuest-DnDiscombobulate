@@ -1,6 +1,6 @@
 # Moteur de règles
 
-> Calcul de la fiche de personnage : v1 (issues #28 et #118). Code dans `packages/rules-engine/src/character/`. Le moteur tourne sur le serveur seulement (ADR-0003) ; son API arrive avec l'issue #29. La résolution des actions de combat suit le [format des règles](format-des-regles.md) (issues #38 et #44).
+> Calcul de la fiche de personnage : v1 (issues #28 et #118), code dans `packages/rules-engine/src/character/`. API : `POST /api/characters/compute` (issue #29, §6). Le moteur tourne sur le serveur seulement (ADR-0003). La résolution des actions de combat suit le [format des règles](format-des-regles.md) (issues #38 et #44).
 
 ## 1. Principe
 
@@ -83,3 +83,47 @@ Les cas limites (Dextérité plafonnée, Constitution négative, Moine avec bouc
 - Les attaques d'armes et les actions : #38 et #44.
 - L'état courant (PV actuels, emplacements utilisés, états, épuisement) : #55.
 - La montée de niveau assistée (choix proposés à chaque niveau) : #53.
+
+## 6. API : `POST /api/characters/compute`
+
+Le web et le mobile envoient le **brouillon complet** à chaque étape de l'assistant et reçoivent tout ce qu'il faut pour l'afficher. Rien n'est enregistré. Session obligatoire : cookie (web) ou `Authorization: Bearer` (mobile), sur le même point d'API. Contrat complet dans la spec OpenAPI (`/api/docs`, schémas `CharacterDraft` et `CharacterComputation` de `packages/shared`).
+
+**Requête** : un `CharacterDraft` (§1).
+
+```json
+{
+  "speciesId": "srd-2024_human",
+  "backgroundId": "srd-2024_soldier",
+  "baseAbilities": { "STR": 15, "DEX": 14, "CON": 13, "INT": 8, "WIS": 12, "CHA": 10 },
+  "backgroundBonuses": { "STR": 2, "CON": 1 },
+  "skills": ["perception", "survival", "insight"],
+  "levels": [{ "level": 1, "classId": "srd-2024_fighter", "hpMethod": "max" }],
+  "inventory": [{ "itemId": "srd-2024_chain-mail", "equipped": true }]
+}
+```
+
+**Réponse 200** (`CharacterComputation`) :
+
+| Champ | Contenu |
+|---|---|
+| `sheet` | La fiche calculée (§2), ou `null` s'il manque une classe au niveau 1 ou une caractéristique |
+| `issues` | Les problèmes du brouillon (§3) : `path`, `code` à traduire, `params`, et `message` en anglais pour les développeurs |
+| `choices` | Les choix encore possibles, tirés des données : tailles de l'espèce (`size`), caractéristiques de l'historique (`backgroundBonuses`), compétences de la classe hors celles déjà données (`classSkills` : `count` et `options`), sous-classe une fois son niveau atteint (`subclass`), niveaux d'augmentation pas encore choisis (`abilityScoreImprovementLevels`), prochain niveau (`nextLevel`) |
+| `complete` | `true` si le brouillon peut devenir un personnage terminé : fiche calculée, espèce et historique choisis, aucun problème |
+
+**Erreurs** (format `ApiError`, prise-en-main.md §4) : `400 characters.invalidDraft` pour un brouillon mal formé (type, borne, compétence inconnue), avec les erreurs par champ dans `fields` ; `401 auth.unauthenticated` ; `503 rules.unavailable` si le SRD n'est pas importé (`npm run srd:import`).
+
+**Données de règles** : chargées depuis la base au premier appel et gardées en mémoire (`RulesService`, module `srd`). Chaque appel vérifie par une petite requête que le dernier import du SRD n'a pas changé ; sinon, elles sont rechargées.
+
+### Temps de réponse
+
+Chaque réponse porte l'en-tête `Server-Timing: rules;dur=…, engine;dur=…` (chargement des règles, calcul), visible dans l'onglet Réseau du navigateur. Mesure de bout en bout en HTTP, avec `npm run bench:characters` (400 appels sur les personnages de référence, base de développement avec le SRD importé) :
+
+| Mesure (2026-12-07, poste de développement) | Temps |
+|---|---|
+| Premier appel, chargement des règles depuis la base | 36 ms |
+| Médiane | 2,3 ms |
+| 95e centile | 3,0 ms |
+| 99e centile | 4,5 ms |
+
+À refaire sur le VPS de production lors des mesures de performance (exploitation.md, « Mesures »).

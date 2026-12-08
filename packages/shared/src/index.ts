@@ -114,3 +114,15 @@ export {
   importAssetQuerySchema,
 } from './assets.ts';
 export type { AssetDto, AssetMimeTypeDto, ImportAssetQuery } from './assets.ts';
+export {
+  characterChoicesSchema,
+  characterComputationSchema,
+  characterIssueSchema,
+  characterSheetSchema,
+} from './character-sheet.ts';
+export type {
+  CharacterChoices,
+  CharacterComputation,
+  CharacterIssue,
+  CharacterSheetDto,
+} from './character-sheet.ts';

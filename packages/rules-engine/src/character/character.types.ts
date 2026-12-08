@@ -1,4 +1,4 @@
-import type { Ability, CreatureSize, FieldError, Skill } from '@epiquest/shared';
+import type { Ability, CharacterSheetDto, CreatureSize, FieldError, Skill } from '@epiquest/shared';
 
 // Données de règles lues par le calcul de la fiche (docs/technique/moteur-de-regles.md).
 // Elles viennent des colonnes `data` du schéma rules (donnees-de-regles.md §4) : le serveur
@@ -27,6 +27,8 @@ export type ClassRules = {
   /** Défense sans armure : CA = 10 + ces modificateurs, quand on ne porte pas d'armure. */
   unarmoredDefense: { abilities: Ability[]; shieldAllowed: boolean } | null;
   progression: ClassProgression;
+  /** Niveaux qui donnent une augmentation de caractéristique ou un don (4, 8… ; 6 et 14 en plus pour le Guerrier). */
+  abilityScoreImprovementLevels: number[];
 };
 
 export type SubclassRules = { id: string; classId: string; level: number };
@@ -66,6 +68,8 @@ export type ItemRules = {
 export type RulesLookup = {
   class(id: string): ClassRules | undefined;
   subclass(id: string): SubclassRules | undefined;
+  /** Sous-classes d'une classe. */
+  subclassesOf(classId: string): SubclassRules[];
   species(id: string): SpeciesRules | undefined;
   background(id: string): BackgroundRules | undefined;
   feat(id: string): FeatRules | undefined;
@@ -73,53 +77,15 @@ export type RulesLookup = {
 };
 
 // --- Fiche calculée ---------------------------------------------------------
+// Types déduits des schémas de l'API (packages/shared/src/character-sheet.ts) : le moteur
+// produit exactement ce que l'API décrit, sans seconde définition qui pourrait diverger.
 
-export type Proficiency = 'none' | 'proficient' | 'expertise';
-
-export type AbilitySheet = {
-  score: number;
-  modifier: number;
-  savingThrow: { bonus: number; proficient: boolean };
-};
-
-export type SkillSheet = { ability: Ability; bonus: number; proficiency: Proficiency };
-
-export type ArmorClassSheet = {
-  value: number;
-  /** D'où vient la base : sans armure (10 + Dex), armure portée, ou Défense sans armure. */
-  base: 'unarmored' | 'armor' | 'unarmoredDefense';
-  armorId: string | null;
-  shieldId: string | null;
-};
-
-export type SpellcastingSheet = {
-  classId: string;
-  ability: Ability;
-  saveDc: number;
-  attackBonus: number;
-  /** Emplacements des sorts de niveau 1 à 9 (index 0 = niveau 1). */
-  slots: number[];
-  pactMagic: { slots: number; slotLevel: number } | null;
-  cantrips: number | null;
-  preparedSpells: number | null;
-};
-
-export type CharacterSheet = {
-  level: number;
-  classId: string;
-  subclassId: string | null;
-  proficiencyBonus: number;
-  abilities: Record<Ability, AbilitySheet>;
-  skills: Record<Skill, SkillSheet>;
-  passivePerception: number;
-  initiative: number;
-  size: CreatureSize;
-  speedFt: number;
-  armorClass: ArmorClassSheet;
-  hitPoints: { max: number; hitDice: { die: number; count: number } };
-  spellcasting: SpellcastingSheet | null;
-  carrying: { weightLb: number; capacityLb: number; dragLiftPushLb: number; overCapacity: boolean };
-};
+export type CharacterSheet = CharacterSheetDto;
+export type AbilitySheet = CharacterSheet['abilities']['STR'];
+export type SkillSheet = CharacterSheet['skills']['arcana'];
+export type Proficiency = SkillSheet['proficiency'];
+export type ArmorClassSheet = CharacterSheet['armorClass'];
+export type SpellcastingSheet = NonNullable<CharacterSheet['spellcasting']>;
 
 /**
  * Résultat du calcul. `sheet` vaut `null` quand il manque l'essentiel (une classe au niveau 1,

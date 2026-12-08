@@ -21,6 +21,7 @@
     "db:migrate": "npm run db:migrate --workspace @epiquest/server",
     "srd:fetch": "npm run srd:fetch --workspace @epiquest/server",
     "srd:import": "npm run srd:import --workspace @epiquest/server",
+    "bench:characters": "npm run bench:characters --workspace @epiquest/server",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e",
     "test": "npm run typecheck && vitest run",

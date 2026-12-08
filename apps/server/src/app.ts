@@ -21,6 +21,11 @@ import { CampaignAccess } from './modules/campaigns/campaigns.access.ts';
 import { campaignsPaths } from './modules/campaigns/campaigns.openapi.ts';
 import { campaignsRoutes } from './modules/campaigns/campaigns.routes.ts';
 import { CampaignsService } from './modules/campaigns/campaigns.service.ts';
+import { charactersPaths } from './modules/characters/characters.openapi.ts';
+import { charactersRoutes } from './modules/characters/characters.routes.ts';
+import { CharactersService } from './modules/characters/characters.service.ts';
+import { DrizzleRulesRepository } from './modules/srd/rules.repository.drizzle.ts';
+import { RulesService } from './modules/srd/rules.service.ts';
 import { DrizzleMapRepository } from './modules/maps/map.repository.drizzle.ts';
 import { mapsPaths } from './modules/maps/maps.openapi.ts';
 import { mapsRoutes } from './modules/maps/maps.routes.ts';
@@ -60,6 +65,7 @@ export function createApiModules({
     assetRepository,
   );
   const assetsService = new AssetsService(assetRepository, fileStore, campaignAccess);
+  const charactersService = new CharactersService(new RulesService(new DrizzleRulesRepository(db)));
 
   return [
     { prefix: '/api/health', router: healthRoutes(), paths: healthPaths },
@@ -87,6 +93,12 @@ export function createApiModules({
       middlewares: [requireAuth(authService)],
       router: campaignsRoutes(campaignsService),
       paths: campaignsPaths,
+    },
+    {
+      prefix: '/api/characters',
+      middlewares: [requireAuth(authService)],
+      router: charactersRoutes(charactersService),
+      paths: charactersPaths,
     },
   ];
 }

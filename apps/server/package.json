@@ -10,7 +10,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "srd:fetch": "node src/modules/srd/cli/fetch.ts",
-    "srd:import": "node --env-file-if-exists=../../.env src/modules/srd/cli/import.ts"
+    "srd:import": "node --env-file-if-exists=../../.env src/modules/srd/cli/import.ts",
+    "bench:characters": "node --env-file-if-exists=../../.env src/modules/characters/cli/bench.ts"
   },
   "dependencies": {
     "@epiquest/rules-engine": "*",
