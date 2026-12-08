@@ -8,6 +8,9 @@
 *.keystore
 local.properties
 
+# Images importées en local (UPLOADS_DIR)
+uploads/
+
 # Dépendances
 node_modules/
 .pnpm-store/

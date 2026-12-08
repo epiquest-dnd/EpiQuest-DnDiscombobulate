@@ -60,6 +60,8 @@ export {
   POLYGON_MAX_POINTS,
   POLYGON_MIN_POINTS,
   shapeSchema,
+  STROKE_WIDTH_MAX,
+  styleSchema,
   updateMapInputSchema,
   updateMapObjectInputSchema,
 } from './maps.ts';
@@ -72,6 +74,7 @@ export type {
   MapDto,
   MapLayerDto,
   MapObjectDto,
+  MapObjectStyleDto,
   MapSummaryDto,
   ObjectLayerKindDto,
   PointDto,
@@ -101,6 +104,16 @@ export type {
   CharacterLevel,
   InventoryItem,
 } from './character.ts';
+export {
+  ASSET_CREDIT_MAX_LENGTH,
+  ASSET_MAX_BYTES,
+  ASSET_MAX_SIDE_PX,
+  ASSET_MIME_TYPES,
+  assetMimeTypeSchema,
+  assetSchema,
+  importAssetQuerySchema,
+} from './assets.ts';
+export type { AssetDto, AssetMimeTypeDto, ImportAssetQuery } from './assets.ts';
 export {
   characterChoicesSchema,
   characterComputationSchema,

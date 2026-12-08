@@ -88,7 +88,7 @@ export class DrizzleMapRepository implements MapRepository {
       .from(map_object)
       .innerJoin(map_layer, eq(map_layer.id, map_object.layerId))
       .where(eq(map_layer.mapId, mapId))
-      .orderBy(asc(map_object.createdAt), asc(map_object.id));
+      .orderBy(asc(map_object.zIndex), asc(map_object.createdAt), asc(map_object.id));
     return rows.map(({ object, kind }) => toMapObject(object, mapId, kind));
   }
 

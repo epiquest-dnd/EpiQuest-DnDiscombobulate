@@ -217,5 +217,18 @@ describe('/api/campaigns/:campaignId/maps', () => {
       shape: RECT,
     });
     expect(onTokens.status).toBe(400);
+
+    for (const invalid of [
+      { style: { stroke: 'red', fill: null, strokeWidth: 1, opacity: 1 } },
+      { style: { stroke: '#ff0000', fill: null, strokeWidth: 21, opacity: 1 } },
+      { zIndex: 2 ** 31 },
+    ]) {
+      const response = await call('POST', `/${campaignId}/maps/${map.id}/objects`, gm, {
+        layer: 'decor',
+        shape: RECT,
+        ...invalid,
+      });
+      expect([invalid, response.status]).toEqual([invalid, 400]);
+    }
   });
 });

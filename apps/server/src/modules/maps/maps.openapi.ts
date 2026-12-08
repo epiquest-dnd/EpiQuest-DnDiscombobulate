@@ -34,6 +34,9 @@ const objectNotFound = errorResponse(
 );
 const gameMasterOnly = errorResponse('`campaigns.gameMasterOnly` : réservé au MJ de la campagne.');
 const invalidInput = errorResponse('`maps.invalidInput`, avec les erreurs par champ.');
+const invalidInputOrAsset = errorResponse(
+  '`maps.invalidInput`, avec les erreurs par champ, ou `maps.assetNotFound` : l’image demandée n’existe pas dans cette campagne.',
+);
 
 function operation(
   summary: string,
@@ -94,7 +97,7 @@ export const mapsPaths: ZodOpenApiPathsObject = {
       'Modifier une carte',
       {
         '200': { description: 'Carte modifiée.', ...json(mapSchema) },
-        '400': invalidInput,
+        '400': invalidInputOrAsset,
         '403': gameMasterOnly,
         '404': mapNotFound,
       },
@@ -126,7 +129,7 @@ export const mapsPaths: ZodOpenApiPathsObject = {
       'Ajouter un objet de décor',
       {
         '201': { description: 'Objet créé sur le calque demandé.', ...json(mapObjectSchema) },
-        '400': invalidInput,
+        '400': invalidInputOrAsset,
         '403': gameMasterOnly,
         '404': mapNotFound,
       },
@@ -138,7 +141,7 @@ export const mapsPaths: ZodOpenApiPathsObject = {
       'Modifier un objet de décor',
       {
         '200': { description: 'Objet modifié.', ...json(mapObjectSchema) },
-        '400': invalidInput,
+        '400': invalidInputOrAsset,
         '403': gameMasterOnly,
         '404': objectNotFound,
       },

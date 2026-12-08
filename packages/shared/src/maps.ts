@@ -11,6 +11,7 @@ export const MAP_DEFAULT_CELL_FT = 5;
 export const MAP_OBJECT_LABEL_MAX_LENGTH = 200;
 export const POLYGON_MIN_POINTS = 3;
 export const POLYGON_MAX_POINTS = 100;
+export const STROKE_WIDTH_MAX = 20;
 
 export const gridTypeSchema = z.enum(['square', 'hex']).meta({ id: 'GridType' });
 
@@ -46,10 +47,22 @@ export const shapeSchema = z
   .discriminatedUnion('kind', [rectShapeSchema, polygonShapeSchema])
   .meta({ id: 'Shape' });
 
+const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
+
+export const styleSchema = z
+  .object({
+    stroke: colorSchema,
+    fill: colorSchema.nullable(),
+    strokeWidth: z.number().min(0).max(STROKE_WIDTH_MAX),
+    opacity: z.number().min(0).max(1),
+  })
+  .meta({ id: 'MapObjectStyle' });
+
 const nameSchema = z.string().trim().min(1).max(MAP_NAME_MAX_LENGTH);
 const cellsSchema = z.int().min(MAP_MIN_CELLS).max(MAP_MAX_CELLS);
 const cellPxSchema = z.int().min(MAP_CELL_PX_MIN).max(MAP_CELL_PX_MAX);
 const cellFtSchema = z.int().min(MAP_CELL_FT_MIN).max(MAP_CELL_FT_MAX);
+const zIndexSchema = z.int32();
 const labelSchema = z.string().trim().max(MAP_OBJECT_LABEL_MAX_LENGTH).nullable();
 
 function hasAnyField(input: Record<string, unknown>) {
@@ -74,6 +87,7 @@ export const updateMapInputSchema = z
     heightCells: cellsSchema.optional(),
     cellPx: cellPxSchema.optional(),
     cellFt: cellFtSchema.optional(),
+    backgroundAssetId: z.uuid().nullable().optional(),
     backgroundOffset: pointSchema.optional(),
   })
   .refine(hasAnyField, { message: 'At least one field is required' })
@@ -82,7 +96,10 @@ export const updateMapInputSchema = z
 export const createMapObjectInputSchema = z
   .object({
     layer: objectLayerKindSchema,
+    assetId: z.uuid().nullable().optional(),
     shape: shapeSchema,
+    style: styleSchema.nullable().optional(),
+    zIndex: zIndexSchema.default(0),
     label: labelSchema.optional(),
   })
   .meta({ id: 'CreateMapObjectInput' });
@@ -90,7 +107,10 @@ export const createMapObjectInputSchema = z
 export const updateMapObjectInputSchema = z
   .object({
     layer: objectLayerKindSchema.optional(),
+    assetId: z.uuid().nullable().optional(),
     shape: shapeSchema.optional(),
+    style: styleSchema.nullable().optional(),
+    zIndex: zIndexSchema.optional(),
     label: labelSchema.optional(),
   })
   .refine(hasAnyField, { message: 'At least one field is required' })
@@ -141,6 +161,8 @@ export const mapObjectSchema = z
     layer: objectLayerKindSchema,
     assetId: z.uuid().nullable(),
     shape: shapeSchema,
+    style: styleSchema.nullable(),
+    zIndex: z.int(),
     label: z.string().nullable(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
@@ -160,6 +182,7 @@ export type LayerKindDto = z.infer<typeof layerKindSchema>;
 export type ObjectLayerKindDto = z.infer<typeof objectLayerKindSchema>;
 export type PointDto = z.infer<typeof pointSchema>;
 export type ShapeDto = z.infer<typeof shapeSchema>;
+export type MapObjectStyleDto = z.infer<typeof styleSchema>;
 export type CreateMapInput = z.infer<typeof createMapInputSchema>;
 export type UpdateMapInput = z.infer<typeof updateMapInputSchema>;
 export type CreateMapObjectInput = z.infer<typeof createMapObjectInputSchema>;

@@ -15,6 +15,9 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-epiquest}:${POSTGRES_PREPROD_PASSWORD:?définir POSTGRES_PREPROD_PASSWORD dans .env}@db-preprod:5432/${POSTGRES_DB:-epiquest}
+    # Images séparées de la production, comme la base.
+    volumes:
+      - uploads-preprod-data:/data/uploads
     depends_on:
       db-preprod:
         condition: service_healthy
@@ -47,3 +50,4 @@ services:
 
 volumes:
   db-preprod-data:
+  uploads-preprod-data:

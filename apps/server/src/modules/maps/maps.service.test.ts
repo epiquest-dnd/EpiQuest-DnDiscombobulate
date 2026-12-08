@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { InMemoryAssetRepository } from '../assets/asset.repository.memory.ts';
+import type { Asset } from '../assets/assets.types.ts';
 import { InMemoryCampaignRepository } from '../campaigns/campaign.repository.memory.ts';
 import { CampaignAccess } from '../campaigns/campaigns.access.ts';
 import { CampaignNotFoundError, NotGameMasterError } from '../campaigns/campaigns.errors.ts';
 import type { MapRepository } from './map.repository.ts';
-import { MapNotFoundError, MapObjectNotFoundError } from './maps.errors.ts';
+import { MapAssetNotFoundError, MapNotFoundError, MapObjectNotFoundError } from './maps.errors.ts';
 import { MapsService } from './maps.service.ts';
 import type {
   CreateMapInput,
@@ -53,7 +55,9 @@ class InMemoryMapRepository implements MapRepository {
   }
 
   async listObjects(mapId: string) {
-    return [...this.objects.values()].filter((object) => object.mapId === mapId);
+    return [...this.objects.values()]
+      .filter((object) => object.mapId === mapId)
+      .sort((a, b) => a.zIndex - b.zIndex || a.createdAt.getTime() - b.createdAt.getTime());
   }
 
   async findObject(mapId: string, objectId: string) {
@@ -73,7 +77,10 @@ class InMemoryMapRepository implements MapRepository {
       object.layerId = layer.id;
       object.layer = layer.kind === 'tokens' ? object.layer : layer.kind;
     }
+    if (changes.assetId !== undefined) object.assetId = changes.assetId;
     if (changes.shape) object.shape = changes.shape;
+    if (changes.style !== undefined) object.style = changes.style;
+    if (changes.zIndex !== undefined) object.zIndex = changes.zIndex;
     if (changes.label !== undefined) object.label = changes.label;
     return { ...object };
   }
@@ -98,12 +105,14 @@ const RECT: Shape = { kind: 'rect', x: 2, y: 3, width: 1, height: 1, rotation: 0
 
 let campaigns: InMemoryCampaignRepository;
 let maps: InMemoryMapRepository;
+let assets: InMemoryAssetRepository;
 let service: MapsService;
 
 beforeEach(async () => {
   campaigns = new InMemoryCampaignRepository();
   maps = new InMemoryMapRepository();
-  service = new MapsService(maps, new CampaignAccess(campaigns), () => NOW);
+  assets = new InMemoryAssetRepository();
+  service = new MapsService(maps, new CampaignAccess(campaigns), assets, () => NOW);
   for (const id of ['campaign', 'other']) {
     await campaigns.insertWithGameMaster(
       {
@@ -282,6 +291,8 @@ describe('MapsService : objets de décor', () => {
       layer: 'decor',
       assetId: null,
       shape: RECT,
+      style: null,
+      zIndex: 0,
       label: null,
       createdAt: NOW,
       updatedAt: NOW,
@@ -299,6 +310,30 @@ describe('MapsService : objets de décor', () => {
     const moved = await service.updateObject('campaign', map.id, object.id, 'gm', { layer: 'gm' });
     expect(moved.layer).toBe('gm');
     expect((await service.get('campaign', map.id, 'player')).objects).toEqual([]);
+  });
+
+  it('renvoie les objets par zIndex et garde le style', async () => {
+    const map = await service.create('campaign', 'gm', NEW_MAP);
+    const style = { stroke: '#aa0000', fill: null, strokeWidth: 2, opacity: 0.5 };
+    const above = await service.createObject('campaign', map.id, 'gm', {
+      layer: 'decor',
+      shape: RECT,
+      style,
+      zIndex: 1,
+    });
+    const below = await service.createObject('campaign', map.id, 'gm', {
+      layer: 'decor',
+      shape: RECT,
+    });
+
+    const { objects } = await service.get('campaign', map.id, 'gm');
+    expect(objects.map(({ id }) => id)).toEqual([below.id, above.id]);
+    expect(objects[1]!.style).toEqual(style);
+
+    await service.updateObject('campaign', map.id, below.id, 'gm', { zIndex: 2, style });
+    const reordered = await service.get('campaign', map.id, 'gm');
+    expect(reordered.objects.map(({ id }) => id)).toEqual([above.id, below.id]);
+    expect(reordered.objects[1]!.style).toEqual(style);
   });
 
   it("ne modifie ni ne supprime l'objet d'une autre carte", async () => {
@@ -320,5 +355,85 @@ describe('MapsService : objets de décor', () => {
     await expect(service.deleteObject('campaign', map.id, object.id, 'gm')).rejects.toThrow(
       MapObjectNotFoundError,
     );
+  });
+});
+
+describe('MapsService : images', () => {
+  async function newAsset(campaignId: string) {
+    const asset: Asset = {
+      id: `${campaignId}-image`,
+      campaignId,
+      uploadedBy: 'gm',
+      mimeType: 'image/webp',
+      sizeBytes: 1000,
+      sha256: 'a'.repeat(64),
+      widthPx: 3000,
+      heightPx: 2000,
+      credit: 'Gina',
+      createdAt: NOW,
+    };
+    return assets.insert(asset);
+  }
+
+  it('pose et retire l’image de fond', async () => {
+    const map = await service.create('campaign', 'gm', NEW_MAP);
+    const image = await newAsset('campaign');
+
+    const withBackground = await service.update('campaign', map.id, 'gm', {
+      backgroundAssetId: image.id,
+    });
+    expect(withBackground.backgroundAssetId).toBe(image.id);
+
+    const cleared = await service.update('campaign', map.id, 'gm', { backgroundAssetId: null });
+    expect(cleared.backgroundAssetId).toBeNull();
+  });
+
+  it('place une image sur un objet, la change et la retire', async () => {
+    const map = await service.create('campaign', 'gm', NEW_MAP);
+    const image = await newAsset('campaign');
+
+    const object = await service.createObject('campaign', map.id, 'gm', {
+      layer: 'decor',
+      assetId: image.id,
+      shape: RECT,
+    });
+    expect(object.assetId).toBe(image.id);
+
+    const cleared = await service.updateObject('campaign', map.id, object.id, 'gm', {
+      assetId: null,
+    });
+    expect(cleared.assetId).toBeNull();
+  });
+
+  it('refuse une image d’une autre campagne ou inconnue', async () => {
+    const map = await service.create('campaign', 'gm', NEW_MAP);
+    const foreign = await newAsset('other');
+    const object = await service.createObject('campaign', map.id, 'gm', {
+      layer: 'decor',
+      shape: RECT,
+    });
+
+    await expect(
+      service.update('campaign', map.id, 'gm', { backgroundAssetId: foreign.id }),
+    ).rejects.toThrow(MapAssetNotFoundError);
+    await expect(
+      service.createObject('campaign', map.id, 'gm', {
+        layer: 'decor',
+        assetId: 'unknown',
+        shape: RECT,
+      }),
+    ).rejects.toThrow(MapAssetNotFoundError);
+    await expect(
+      service.updateObject('campaign', map.id, object.id, 'gm', { assetId: foreign.id }),
+    ).rejects.toThrow(MapAssetNotFoundError);
+    expect((await service.get('campaign', map.id, 'gm')).map.backgroundAssetId).toBeNull();
+  });
+
+  it('vérifie le rôle avant l’image', async () => {
+    const map = await service.create('campaign', 'gm', NEW_MAP);
+
+    await expect(
+      service.update('campaign', map.id, 'player', { backgroundAssetId: 'unknown' }),
+    ).rejects.toThrow(NotGameMasterError);
   });
 });

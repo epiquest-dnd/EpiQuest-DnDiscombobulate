@@ -12,6 +12,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Moteur de règles : calcul de la fiche d'un personnage (caractéristiques, maîtrise, sauvegardes, compétences et expertise, CA, PV, emplacements de sorts, poids porté), d'après les données du SRD 5.2.
 - Campagnes : créer une campagne dont on devient le MJ, inviter des joueurs avec un code ou un lien valable 7 jours, rejoindre une campagne, voir ses membres. Seuls les membres voient une campagne, et seul le MJ peut la modifier ou gérer les invitations.
 - Cartes côté serveur : le MJ crée des cartes à grille carrée ou hexagonale avec leurs calques fond, décor, pions et MJ, y place des éléments de décor et choisit les cartes montrées aux joueurs, plusieurs à la fois si le groupe se sépare. Les joueurs ne reçoivent que les cartes actives, sans le calque MJ.
+- Images des cartes côté serveur : le MJ importe des images PNG, JPEG ou WebP (20 Mo et 16 384 px de côté au plus, avec leur crédit), les pose en fond de carte ou sur des éléments de décor, et les supprime. Les joueurs ne reçoivent que les images montrées sur une carte active. Les formes dessinées ont un style (contour, remplissage, épaisseur, opacité) et les éléments un ordre d'empilement.
 
 ### Modifié
 
