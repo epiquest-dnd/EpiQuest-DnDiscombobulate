@@ -11,6 +11,7 @@ export const MAP_DEFAULT_CELL_FT = 5;
 export const MAP_OBJECT_LABEL_MAX_LENGTH = 200;
 export const POLYGON_MIN_POINTS = 3;
 export const POLYGON_MAX_POINTS = 100;
+export const STROKE_WIDTH_MAX = 20;
 
 export const gridTypeSchema = z.enum(['square', 'hex']).meta({ id: 'GridType' });
 
@@ -45,6 +46,17 @@ export const polygonShapeSchema = z
 export const shapeSchema = z
   .discriminatedUnion('kind', [rectShapeSchema, polygonShapeSchema])
   .meta({ id: 'Shape' });
+
+const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
+
+export const styleSchema = z
+  .object({
+    stroke: colorSchema,
+    fill: colorSchema.nullable(),
+    strokeWidth: z.number().min(0).max(STROKE_WIDTH_MAX),
+    opacity: z.number().min(0).max(1),
+  })
+  .meta({ id: 'MapObjectStyle' });
 
 const nameSchema = z.string().trim().min(1).max(MAP_NAME_MAX_LENGTH);
 const cellsSchema = z.int().min(MAP_MIN_CELLS).max(MAP_MAX_CELLS);
@@ -160,6 +172,7 @@ export type LayerKindDto = z.infer<typeof layerKindSchema>;
 export type ObjectLayerKindDto = z.infer<typeof objectLayerKindSchema>;
 export type PointDto = z.infer<typeof pointSchema>;
 export type ShapeDto = z.infer<typeof shapeSchema>;
+export type MapObjectStyleDto = z.infer<typeof styleSchema>;
 export type CreateMapInput = z.infer<typeof createMapInputSchema>;
 export type UpdateMapInput = z.infer<typeof updateMapInputSchema>;
 export type CreateMapObjectInput = z.infer<typeof createMapObjectInputSchema>;

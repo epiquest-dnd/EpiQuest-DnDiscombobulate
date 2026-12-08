@@ -15,6 +15,8 @@ export const asset = game.table(
     sizeBytes: integer().notNull(),
     sha256: text().notNull(),
     credit: text().notNull(),
+    widthPx: integer().notNull(),
+    heightPx: integer().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [uniqueIndex('asset_campaign_id_sha256_idx').on(table.campaignId, table.sha256)],

@@ -9,6 +9,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import type { ShapeDto } from '@epiquest/shared';
+import { type MapObjectStyleDto } from '@epiquest/shared';
 import { game } from '../namespaces.ts';
 import { asset } from './assets.ts';
 import { campaign } from './campaigns.ts';
@@ -64,6 +65,8 @@ export const map_object = game.table(
       .notNull(),
     assetId: uuid().references(() => asset.id, { onDelete: 'set null' }),
     shape: jsonb().$type<ShapeDto>().notNull(),
+    style: jsonb().$type<MapObjectStyleDto>(),
+    zIndex: integer().notNull().default(0),
     label: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })

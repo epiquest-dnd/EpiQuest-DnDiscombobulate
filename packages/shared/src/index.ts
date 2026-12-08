@@ -60,6 +60,8 @@ export {
   POLYGON_MAX_POINTS,
   POLYGON_MIN_POINTS,
   shapeSchema,
+  STROKE_WIDTH_MAX,
+  styleSchema,
   updateMapInputSchema,
   updateMapObjectInputSchema,
 } from './maps.ts';
@@ -72,6 +74,7 @@ export type {
   MapDto,
   MapLayerDto,
   MapObjectDto,
+  MapObjectStyleDto,
   MapSummaryDto,
   ObjectLayerKindDto,
   PointDto,
