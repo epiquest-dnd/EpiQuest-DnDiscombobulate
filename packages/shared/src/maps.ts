@@ -62,6 +62,7 @@ const nameSchema = z.string().trim().min(1).max(MAP_NAME_MAX_LENGTH);
 const cellsSchema = z.int().min(MAP_MIN_CELLS).max(MAP_MAX_CELLS);
 const cellPxSchema = z.int().min(MAP_CELL_PX_MIN).max(MAP_CELL_PX_MAX);
 const cellFtSchema = z.int().min(MAP_CELL_FT_MIN).max(MAP_CELL_FT_MAX);
+const zIndexSchema = z.int32();
 const labelSchema = z.string().trim().max(MAP_OBJECT_LABEL_MAX_LENGTH).nullable();
 
 function hasAnyField(input: Record<string, unknown>) {
@@ -95,6 +96,8 @@ export const createMapObjectInputSchema = z
   .object({
     layer: objectLayerKindSchema,
     shape: shapeSchema,
+    style: styleSchema.nullable().optional(),
+    zIndex: zIndexSchema.default(0),
     label: labelSchema.optional(),
   })
   .meta({ id: 'CreateMapObjectInput' });
@@ -103,6 +106,8 @@ export const updateMapObjectInputSchema = z
   .object({
     layer: objectLayerKindSchema.optional(),
     shape: shapeSchema.optional(),
+    style: styleSchema.nullable().optional(),
+    zIndex: zIndexSchema.optional(),
     label: labelSchema.optional(),
   })
   .refine(hasAnyField, { message: 'At least one field is required' })
@@ -153,6 +158,8 @@ export const mapObjectSchema = z
     layer: objectLayerKindSchema,
     assetId: z.uuid().nullable(),
     shape: shapeSchema,
+    style: styleSchema.nullable(),
+    zIndex: z.int(),
     label: z.string().nullable(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),

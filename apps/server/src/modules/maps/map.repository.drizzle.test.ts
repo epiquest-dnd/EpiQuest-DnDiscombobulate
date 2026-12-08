@@ -61,7 +61,7 @@ async function newMap(inCampaign = campaignId) {
   return { map, layers };
 }
 
-async function newObject(map: GameMap, layer: MapLayer, label: string) {
+async function newObject(map: GameMap, layer: MapLayer, label: string, zIndex = 0) {
   const object: MapObject = {
     id: v7(),
     mapId: map.id,
@@ -69,6 +69,8 @@ async function newObject(map: GameMap, layer: MapLayer, label: string) {
     layer: layer.kind === 'tokens' ? 'decor' : layer.kind,
     assetId: null,
     shape: { kind: 'rect', x: 1.5, y: 2, width: 1, height: 1, rotation: 90 },
+    style: { stroke: '#112233', fill: null, strokeWidth: 1.5, opacity: 0.75 },
+    zIndex,
     label,
     createdAt: NOW,
     updatedAt: NOW,
@@ -135,10 +137,10 @@ describe('DrizzleMapRepository : cartes', () => {
 describe('DrizzleMapRepository : objets', () => {
   it('relit les objets avec leur calque', async () => {
     const { map, layers } = await newMap();
-    const altar = await newObject(map, layers[1]!, 'Altar');
+    const altar = await newObject(map, layers[1]!, 'Altar', 1);
     const trap = await newObject(map, layers[3]!, 'Hidden trap');
 
-    expect(await repository.listObjects(map.id)).toEqual([altar, trap]);
+    expect(await repository.listObjects(map.id)).toEqual([trap, altar]);
     expect(await repository.findObject(map.id, trap.id)).toEqual(trap);
   });
 

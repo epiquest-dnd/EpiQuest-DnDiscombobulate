@@ -53,7 +53,9 @@ class InMemoryMapRepository implements MapRepository {
   }
 
   async listObjects(mapId: string) {
-    return [...this.objects.values()].filter((object) => object.mapId === mapId);
+    return [...this.objects.values()]
+      .filter((object) => object.mapId === mapId)
+      .sort((a, b) => a.zIndex - b.zIndex || a.createdAt.getTime() - b.createdAt.getTime());
   }
 
   async findObject(mapId: string, objectId: string) {
@@ -74,6 +76,8 @@ class InMemoryMapRepository implements MapRepository {
       object.layer = layer.kind === 'tokens' ? object.layer : layer.kind;
     }
     if (changes.shape) object.shape = changes.shape;
+    if (changes.style !== undefined) object.style = changes.style;
+    if (changes.zIndex !== undefined) object.zIndex = changes.zIndex;
     if (changes.label !== undefined) object.label = changes.label;
     return { ...object };
   }
@@ -282,6 +286,8 @@ describe('MapsService : objets de décor', () => {
       layer: 'decor',
       assetId: null,
       shape: RECT,
+      style: null,
+      zIndex: 0,
       label: null,
       createdAt: NOW,
       updatedAt: NOW,
@@ -299,6 +305,30 @@ describe('MapsService : objets de décor', () => {
     const moved = await service.updateObject('campaign', map.id, object.id, 'gm', { layer: 'gm' });
     expect(moved.layer).toBe('gm');
     expect((await service.get('campaign', map.id, 'player')).objects).toEqual([]);
+  });
+
+  it('renvoie les objets par zIndex et garde le style', async () => {
+    const map = await service.create('campaign', 'gm', NEW_MAP);
+    const style = { stroke: '#aa0000', fill: null, strokeWidth: 2, opacity: 0.5 };
+    const above = await service.createObject('campaign', map.id, 'gm', {
+      layer: 'decor',
+      shape: RECT,
+      style,
+      zIndex: 1,
+    });
+    const below = await service.createObject('campaign', map.id, 'gm', {
+      layer: 'decor',
+      shape: RECT,
+    });
+
+    const { objects } = await service.get('campaign', map.id, 'gm');
+    expect(objects.map(({ id }) => id)).toEqual([below.id, above.id]);
+    expect(objects[1]!.style).toEqual(style);
+
+    await service.updateObject('campaign', map.id, below.id, 'gm', { zIndex: 2, style });
+    const reordered = await service.get('campaign', map.id, 'gm');
+    expect(reordered.objects.map(({ id }) => id)).toEqual([above.id, below.id]);
+    expect(reordered.objects[1]!.style).toEqual(style);
   });
 
   it("ne modifie ni ne supprime l'objet d'une autre carte", async () => {

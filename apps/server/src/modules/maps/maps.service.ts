@@ -129,6 +129,8 @@ export class MapsService {
       layer: input.layer,
       assetId: null,
       shape: input.shape,
+      style: input.style ?? null,
+      zIndex: input.zIndex ?? 0,
       label: input.label ?? null,
       createdAt: now,
       updatedAt: now,
@@ -149,6 +151,8 @@ export class MapsService {
     const updated = await this.mapRepository.updateObject(mapId, objectId, {
       layerId: changes.layer ? await this.layerIdFor(mapId, changes.layer) : undefined,
       shape: changes.shape,
+      style: changes.style,
+      zIndex: changes.zIndex,
       label: changes.label,
     });
     if (!updated) {
