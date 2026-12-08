@@ -25,12 +25,20 @@ import { DrizzleMapRepository } from './modules/maps/map.repository.drizzle.ts';
 import { mapsPaths } from './modules/maps/maps.openapi.ts';
 import { mapsRoutes } from './modules/maps/maps.routes.ts';
 import { MapsService } from './modules/maps/maps.service.ts';
+import { DrizzleAssetRepository } from './modules/assets/asset.repository.drizzle.ts';
+import { assetsPaths } from './modules/assets/assets.openapi.ts';
+import { assetsRoutes } from './modules/assets/assets.routes.ts';
+import { AssetsService } from './modules/assets/assets.service.ts';
+import type { FileStore } from './modules/assets/file-store.ts';
+import { InMemoryFileStore } from './modules/assets/file-store.memory.ts';
 
 export type AppOptions = {
   db: Db;
   /** Dossier du site Vue construit (`apps/web/dist`). En production, le serveur le sert lui-même (ADR-0007). */
   webDir?: string;
   secureCookies?: boolean;
+  /** Stockage des images importées. En mémoire par défaut (tests) ; sur disque en production (UPLOADS_DIR). */
+  fileStore?: FileStore;
   /** Journal des requêtes et des erreurs. Muet par défaut (tests). */
   logger?: Logger;
 };
@@ -38,13 +46,19 @@ export type AppOptions = {
 export function createApiModules({
   db,
   secureCookies = true,
-}: Pick<AppOptions, 'db' | 'secureCookies'>): ApiModule[] {
+  fileStore = new InMemoryFileStore(),
+}: Pick<AppOptions, 'db' | 'secureCookies' | 'fileStore'>): ApiModule[] {
   const usersService = new UsersService(new DrizzleUserRepository(db));
   const authService = new AuthService(usersService, new DrizzleSessionRepository(db));
   const campaignRepository = new DrizzleCampaignRepository(db);
   const campaignAccess = new CampaignAccess(campaignRepository);
   const campaignsService = new CampaignsService(campaignRepository, campaignAccess, usersService);
   const mapsService = new MapsService(new DrizzleMapRepository(db), campaignAccess);
+  const assetsService = new AssetsService(
+    new DrizzleAssetRepository(db),
+    fileStore,
+    campaignAccess,
+  );
 
   return [
     { prefix: '/api/health', router: healthRoutes(), paths: healthPaths },
@@ -62,6 +76,12 @@ export function createApiModules({
       paths: mapsPaths,
     },
     {
+      prefix: '/api/campaigns/:campaignId/assets',
+      middlewares: [requireAuth(authService)],
+      router: assetsRoutes(assetsService),
+      paths: assetsPaths,
+    },
+    {
       prefix: '/api/campaigns',
       middlewares: [requireAuth(authService)],
       router: campaignsRoutes(campaignsService),
@@ -71,8 +91,14 @@ export function createApiModules({
 }
 
 // Les dépendances sont injectées : les tests passent leur propre base.
-export function createApp({ db, webDir, secureCookies = true, logger = silentLogger }: AppOptions) {
-  const modules = createApiModules({ db, secureCookies });
+export function createApp({
+  db,
+  webDir,
+  secureCookies = true,
+  logger = silentLogger,
+  fileStore,
+}: AppOptions) {
+  const modules = createApiModules({ db, secureCookies, fileStore });
   const openApiDocument = createOpenApiDocument(modules);
 
   const app = express();
