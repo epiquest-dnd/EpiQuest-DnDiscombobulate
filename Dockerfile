@@ -25,7 +25,8 @@ RUN npm run build --workspace @epiquest/web
 FROM base AS runtime
 ENV NODE_ENV=production \
     PORT=3000 \
-    WEB_DIST_DIR=/app/apps/web/dist
+    WEB_DIST_DIR=/app/apps/web/dist \
+    UPLOADS_DIR=/data/uploads
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY packages/shared/src packages/shared/src
 COPY packages/rules-engine/src packages/rules-engine/src
@@ -35,6 +36,8 @@ COPY apps/server/drizzle apps/server/drizzle
 # Cache du SRD, importé au déploiement par apps/server/src/modules/srd/cli/import.ts (ADR-0006).
 COPY apps/server/srd apps/server/srd
 COPY --from=web /app/apps/web/dist apps/web/dist
+# Images importées par les MJ, sur un volume : le volume neuf reprend ce propriétaire.
+RUN mkdir -p /data/uploads && chown node:node /data/uploads
 
 USER node
 EXPOSE 3000
