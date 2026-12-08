@@ -101,3 +101,15 @@ export type {
   CharacterLevel,
   InventoryItem,
 } from './character.ts';
+export {
+  characterChoicesSchema,
+  characterComputationSchema,
+  characterIssueSchema,
+  characterSheetSchema,
+} from './character-sheet.ts';
+export type {
+  CharacterChoices,
+  CharacterComputation,
+  CharacterIssue,
+  CharacterSheetDto,
+} from './character-sheet.ts';

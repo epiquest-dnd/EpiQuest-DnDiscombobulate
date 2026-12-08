@@ -140,6 +140,7 @@ Dans une route : **lever** une `HttpError` (`http/http-error.ts`) plutôt qu'éc
 | `npm run db:up` | Démarre PostgreSQL (Docker) |
 | `npm run db:generate` | Génère la migration SQL à partir du schéma Drizzle |
 | `npm run db:migrate` | Applique les migrations à la base de `DATABASE_URL` |
+| `npm run bench:characters` | Mesure le temps de réponse de l'API du moteur de règles (base de `DATABASE_URL`, SRD importé) |
 | `npm run build` | Build de production du web (`apps/web/dist`) |
 | `npm install <paquet> -w @epiquest/server` | Ajoute une dépendance à un espace de travail (version exacte, grâce à `save-exact`) |
 | `npm run lint` / `npm run lint:fix` | ESLint sur tout le dépôt (TypeScript, Vue, accessibilité des composants) / avec corrections automatiques |
