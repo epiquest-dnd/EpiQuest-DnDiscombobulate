@@ -146,6 +146,7 @@ Le propriétaire d'une donnée `owner` est donné par une colonne de la table : 
 |---|---|
 | `map` | `active = false` : absente des projections joueurs et vue de table. |
 | `map_layer` de type `gm` | Le calque et tout son contenu sont `gm`. |
+| `asset` | Visible des joueurs seulement si elle est montrée sur une carte active : en fond, ou sur un objet hors du calque `gm`. Règle élargie avec les pions (#37) et les documents. |
 | `token` | `hidden = true` ou pion sous le brouillard : absent des projections joueurs et vue de table. PV remplacés par un état approximatif (`unhurt`, `wounded`, `down`) pour les monstres. |
 | `fog_change` | Seul le résultat (zones révélées) est projeté ; jamais la position des murs ou pions sous le brouillard. |
 | `roll` | `public` ; `owner` (jet secret d'un joueur, vu par lui et le MJ) ; `gm` (jet caché du MJ, vu par lui seul). |
@@ -334,7 +335,7 @@ Images importées par le MJ : fonds de carte, décors, pions, documents.
 | `credit` | `text` | ✔ | Auteur et licence (visuels libres et crédités, §01-C) |
 | `createdAt` | `timestamptz` | ✔ | |
 
-Un même fichier n'est enregistré qu'une fois par campagne (index unique sur `campaignId`, `sha256`). Plusieurs campagnes peuvent partager le même fichier sur disque : avant de le supprimer, vérifier qu'aucune autre ligne ne le référence. Le fichier est servi par une route de l'API qui vérifie l'appartenance à la campagne : un joueur ne reçoit pas une image utilisée seulement sur le calque `gm`. L'import des fichiers arrive avec la partie serveur de l'éditeur de cartes (#126).
+Un même fichier n'est enregistré qu'une fois par campagne (index unique sur `campaignId`, `sha256`). Plusieurs campagnes peuvent partager le même fichier sur disque : avant de le supprimer, vérifier qu'aucune autre ligne ne le référence. Le fichier est servi par une route de l'API qui vérifie l'appartenance à la campagne : un joueur ne reçoit pas une image utilisée seulement sur le calque `gm`. Le fichier est enregistré sous le nom `<sha256>.<extension>` dans le dossier `UPLOADS_DIR`, un volume Docker en production.
 
 ### 6.3 Personnages
 
