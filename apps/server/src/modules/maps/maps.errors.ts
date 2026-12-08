@@ -11,3 +11,10 @@ export class MapObjectNotFoundError extends Error {
     this.name = 'MapObjectNotFoundError';
   }
 }
+
+export class MapAssetNotFoundError extends Error {
+  constructor() {
+    super('Map asset not found');
+    this.name = 'MapAssetNotFoundError';
+  }
+}

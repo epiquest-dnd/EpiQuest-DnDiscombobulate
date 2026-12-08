@@ -1,10 +1,8 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { eq } from 'drizzle-orm';
 import { v7 } from 'uuid';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.ts';
-import { map as mapTable } from '../../db/schema/index.ts';
 import { createTestDb, resetDb } from '../../test/db.ts';
 import { pngHeader, webpHeader } from '../../test/images.ts';
 import { InMemoryFileStore } from './file-store.memory.ts';
@@ -122,10 +120,10 @@ describe('/api/campaigns/:campaignId/assets', () => {
         cellPx: 100,
       }),
     );
-    await db
-      .update(mapTable)
-      .set({ backgroundAssetId: background.id as string })
-      .where(eq(mapTable.id, map.id as string));
+    const patched = await call('PATCH', `/${campaignId}/maps/${map.id}`, gm, {
+      backgroundAssetId: background.id,
+    });
+    expect(patched.status).toBe(200);
 
     expect(await json(await call('GET', `/${campaignId}/assets`, player))).toEqual([]);
     expect((await call('GET', `/${campaignId}/assets/${background.id}`, player)).status).toBe(404);
@@ -197,5 +195,39 @@ describe('/api/campaigns/:campaignId/assets', () => {
     expect(await json(await call('GET', `/${campaignId}/assets/not-a-uuid`, gm))).toMatchObject({
       code: 'assets.notFound',
     });
+  });
+
+  it('refuse sur une carte une image d’une autre campagne', async () => {
+    const elsewhere = await json(await call('POST', '/', gm, { name: 'Other campaign' }));
+    const foreign = await json(
+      await fetch(`${baseUrl}/api/campaigns/${elsewhere.id as string}/assets?credit=Gina`, {
+        method: 'POST',
+        headers: { 'content-type': 'image/webp', authorization: `Bearer ${gm}` },
+        body: webpHeader(100, 100),
+      }),
+    );
+    const map = await json(
+      await call('POST', `/${campaignId}/maps`, gm, {
+        name: 'Crypt',
+        gridType: 'square',
+        widthCells: 30,
+        heightCells: 20,
+        cellPx: 100,
+      }),
+    );
+
+    const patched = await call('PATCH', `/${campaignId}/maps/${map.id}`, gm, {
+      backgroundAssetId: foreign.id,
+    });
+    expect(patched.status).toBe(400);
+    expect(await json(patched)).toMatchObject({ code: 'maps.assetNotFound' });
+
+    const object = await call('POST', `/${campaignId}/maps/${map.id}/objects`, gm, {
+      layer: 'decor',
+      assetId: foreign.id,
+      shape: { kind: 'rect', x: 0, y: 0, width: 1, height: 1 },
+    });
+    expect(object.status).toBe(400);
+    expect(await json(object)).toMatchObject({ code: 'maps.assetNotFound' });
   });
 });

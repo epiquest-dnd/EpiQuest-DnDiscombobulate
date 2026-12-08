@@ -73,11 +73,13 @@ export type MapChanges = {
   heightCells?: number;
   cellPx?: number;
   cellFt?: number;
+  backgroundAssetId?: string | null;
   backgroundOffset?: Point;
 };
 
 export type CreateMapObjectInput = {
   layer: ObjectLayerKind;
+  assetId?: string | null;
   shape: Shape;
   style?: MapObjectStyle | null;
   zIndex?: number;
@@ -86,6 +88,7 @@ export type CreateMapObjectInput = {
 
 export type MapObjectChanges = {
   layer?: ObjectLayerKind;
+  assetId?: string | null;
   shape?: Shape;
   style?: MapObjectStyle | null;
   zIndex?: number;
@@ -94,6 +97,7 @@ export type MapObjectChanges = {
 
 export type StoredMapObjectChanges = {
   layerId?: string;
+  assetId?: string | null;
   shape?: Shape;
   style?: MapObjectStyle | null;
   zIndex?: number;

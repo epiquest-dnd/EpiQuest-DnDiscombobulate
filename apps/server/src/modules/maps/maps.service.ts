@@ -1,7 +1,9 @@
 import { v7 } from 'uuid';
 import type { CampaignAccess } from '../campaigns/campaigns.access.ts';
+import type { AssetRepository } from '../assets/asset.repository.ts';
 import type { MapRepository } from './map.repository.ts';
-import { MapNotFoundError, MapObjectNotFoundError } from './maps.errors.ts';
+import { MapAssetNotFoundError, MapNotFoundError, MapObjectNotFoundError } from './maps.errors.ts';
+import type { Asset } from '../assets/assets.types.ts';
 import type {
   CreateMapInput,
   CreateMapObjectInput,
@@ -20,15 +22,18 @@ const LAYER_ORDER: LayerKind[] = ['background', 'decor', 'tokens', 'gm'];
 export class MapsService {
   private readonly mapRepository: MapRepository;
   private readonly campaignAccess: CampaignAccess;
+  private readonly assetRepository: AssetRepository;
   private readonly now: () => Date;
 
   constructor(
     mapRepository: MapRepository,
     campaignAccess: CampaignAccess,
+    assetRepository: AssetRepository,
     now: () => Date = () => new Date(),
   ) {
     this.mapRepository = mapRepository;
     this.campaignAccess = campaignAccess;
+    this.assetRepository = assetRepository;
     this.now = now;
   }
 
@@ -93,6 +98,9 @@ export class MapsService {
     changes: MapChanges,
   ): Promise<GameMap> {
     await this.campaignAccess.requireGameMaster(campaignId, userId);
+    if (changes.backgroundAssetId) {
+      await this.requireAsset(campaignId, changes.backgroundAssetId);
+    }
     const updatedMap = await this.mapRepository.update(campaignId, mapId, changes);
     if (!updatedMap) {
       throw new MapNotFoundError();
@@ -121,13 +129,16 @@ export class MapsService {
   ): Promise<MapObject> {
     await this.campaignAccess.requireGameMaster(campaignId, userId);
     await this.requireMap(campaignId, mapId);
+    if (input.assetId) {
+      await this.requireAsset(campaignId, input.assetId);
+    }
     const now = this.now();
     const object: MapObject = {
       id: v7(),
       mapId,
       layerId: await this.layerIdFor(mapId, input.layer),
       layer: input.layer,
-      assetId: null,
+      assetId: input.assetId ?? null,
       shape: input.shape,
       style: input.style ?? null,
       zIndex: input.zIndex ?? 0,
@@ -148,8 +159,12 @@ export class MapsService {
   ): Promise<MapObject> {
     await this.campaignAccess.requireGameMaster(campaignId, userId);
     await this.requireMap(campaignId, mapId);
+    if (changes.assetId) {
+      await this.requireAsset(campaignId, changes.assetId);
+    }
     const updated = await this.mapRepository.updateObject(mapId, objectId, {
       layerId: changes.layer ? await this.layerIdFor(mapId, changes.layer) : undefined,
+      assetId: changes.assetId,
       shape: changes.shape,
       style: changes.style,
       zIndex: changes.zIndex,
@@ -190,5 +205,13 @@ export class MapsService {
       throw new MapNotFoundError();
     }
     return layer.id;
+  }
+
+  private async requireAsset(campaignId: string, assetId: string): Promise<Asset> {
+    const asset = await this.assetRepository.findById(campaignId, assetId);
+    if (!asset) {
+      throw new MapAssetNotFoundError();
+    }
+    return asset;
   }
 }

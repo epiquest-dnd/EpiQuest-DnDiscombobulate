@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { HttpError, validationError } from '../../http/http-error.ts';
 import { currentUserId } from '../auth/auth.middleware.ts';
 import { campaignHttpError, campaignIdParam } from '../campaigns/campaigns.http.ts';
-import { MapNotFoundError, MapObjectNotFoundError } from './maps.errors.ts';
+import { MapAssetNotFoundError, MapNotFoundError, MapObjectNotFoundError } from './maps.errors.ts';
 import type { MapsService } from './maps.service.ts';
 import type { GameMap, MapLayer, MapObject } from './maps.types.ts';
 
@@ -57,6 +57,11 @@ function mapHttpError(error: unknown): unknown {
   }
   if (error instanceof MapObjectNotFoundError) {
     return new HttpError(404, 'maps.objectNotFound', 'Map object not found', { cause: error });
+  }
+  if (error instanceof MapAssetNotFoundError) {
+    return new HttpError(400, 'maps.assetNotFound', 'Image not found in this campaign', {
+      cause: error,
+    });
   }
   return campaignHttpError(error);
 }

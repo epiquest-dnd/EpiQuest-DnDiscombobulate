@@ -87,6 +87,7 @@ export const updateMapInputSchema = z
     heightCells: cellsSchema.optional(),
     cellPx: cellPxSchema.optional(),
     cellFt: cellFtSchema.optional(),
+    backgroundAssetId: z.uuid().nullable().optional(),
     backgroundOffset: pointSchema.optional(),
   })
   .refine(hasAnyField, { message: 'At least one field is required' })
@@ -95,6 +96,7 @@ export const updateMapInputSchema = z
 export const createMapObjectInputSchema = z
   .object({
     layer: objectLayerKindSchema,
+    assetId: z.uuid().nullable().optional(),
     shape: shapeSchema,
     style: styleSchema.nullable().optional(),
     zIndex: zIndexSchema.default(0),
@@ -105,6 +107,7 @@ export const createMapObjectInputSchema = z
 export const updateMapObjectInputSchema = z
   .object({
     layer: objectLayerKindSchema.optional(),
+    assetId: z.uuid().nullable().optional(),
     shape: shapeSchema.optional(),
     style: styleSchema.nullable().optional(),
     zIndex: zIndexSchema.optional(),

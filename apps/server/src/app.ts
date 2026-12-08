@@ -53,12 +53,13 @@ export function createApiModules({
   const campaignRepository = new DrizzleCampaignRepository(db);
   const campaignAccess = new CampaignAccess(campaignRepository);
   const campaignsService = new CampaignsService(campaignRepository, campaignAccess, usersService);
-  const mapsService = new MapsService(new DrizzleMapRepository(db), campaignAccess);
-  const assetsService = new AssetsService(
-    new DrizzleAssetRepository(db),
-    fileStore,
+  const assetRepository = new DrizzleAssetRepository(db);
+  const mapsService = new MapsService(
+    new DrizzleMapRepository(db),
     campaignAccess,
+    assetRepository,
   );
+  const assetsService = new AssetsService(assetRepository, fileStore, campaignAccess);
 
   return [
     { prefix: '/api/health', router: healthRoutes(), paths: healthPaths },
