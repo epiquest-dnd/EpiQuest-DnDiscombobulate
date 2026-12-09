@@ -135,6 +135,83 @@
     "invalidInviteCode": "This invite code is invalid or has expired. Ask your game master for a new one.",
     "invalidInput": "Check the highlighted fields."
   },
+  "maps": {
+    "active": "Shown to players",
+    "gridTypes": {
+      "square": "Square",
+      "hex": "Hex"
+    },
+    "gridSize": {
+      "square": "Square grid, {width} × {height} cells",
+      "hex": "Hex grid, {width} × {height} hexes"
+    },
+    "layers": {
+      "background": "Background",
+      "decor": "Decor",
+      "tokens": "Tokens",
+      "gm": "Game master only"
+    },
+    "fields": {
+      "name": "Name",
+      "gridType": "Grid",
+      "widthCells": "Width (cells)",
+      "heightCells": "Height (cells)",
+      "cellPx": "Cell size (pixels)",
+      "cellPxHint": "Size of one cell on the background image. You can adjust it later."
+    },
+    "validation": {
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use {max} characters or fewer.",
+      "wholeNumber": "Enter a whole number between {min} and {max}."
+    },
+    "list": {
+      "title": "Maps",
+      "loading": "Loading the maps…",
+      "emptyGameMaster": "No maps yet. Create one to start preparing your encounters.",
+      "emptyPlayer": "Your game master hasn't shown you any map yet."
+    },
+    "create": {
+      "open": "Create a map",
+      "title": "New map",
+      "submit": "Create map",
+      "submitting": "Creating…",
+      "cancel": "Cancel"
+    },
+    "editor": {
+      "back": "Back to the campaign",
+      "loading": "Loading the map…",
+      "gameMasterOnly": "Only the game master can edit this map.",
+      "imageError": "Some images couldn't be loaded. Reload the page to try again.",
+      "contents": "Map contents",
+      "hasBackground": "Background image set.",
+      "noBackground": "No background image.",
+      "emptyLayer": "Nothing on this layer."
+    },
+    "canvas": {
+      "label": "Map",
+      "viewControls": "View",
+      "help": "Arrow keys: move · + / −: zoom · 0: fit",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit to screen"
+    },
+    "objects": {
+      "rect": "Rectangle, {width} × {height} cells, at ({x}, {y})",
+      "imageRect": "Image, {width} × {height} cells, at ({x}, {y})",
+      "polygon": "Shape with {count} points, around ({x}, {y})",
+      "imagePolygon": "Image shape with {count} points, around ({x}, {y})"
+    },
+    "notFound": "This map doesn't exist, or it isn't shown to you.",
+    "objectNotFound": "This element no longer exists. Reload the map.",
+    "assetNotFound": "This image isn't in the campaign anymore.",
+    "invalidInput": "Check the highlighted fields."
+  },
+  "assets": {
+    "notFound": "This image doesn't exist anymore.",
+    "unsupportedImage": "Use a PNG, JPEG or WebP image.",
+    "tooLarge": "This image is too large: 20 MB and 16,384 pixels per side at most.",
+    "invalidInput": "Add a credit for the image."
+  },
   "users": {
     "notFound": "This account no longer exists."
   },
@@ -374,5 +451,10 @@
       "confirm": "Start",
       "started": "Combat started."
     }
+  },
+  "request": {
+    "tooLarge": "This file is too large.",
+    "invalidInput": "Check the highlighted fields.",
+    "malformedJson": "Something went wrong on our side. Try again in a moment."
   }
 }

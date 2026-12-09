@@ -38,11 +38,18 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/campaigns/[campaignId]': RouteRecordInfo<
-      '/campaigns/[campaignId]',
+    '/campaigns/[campaignId]/': RouteRecordInfo<
+      '/campaigns/[campaignId]/',
       '/campaigns/:campaignId',
       { campaignId: ParamValue<true> },
       { campaignId: ParamValue<false> },
+      | never
+    >,
+    '/campaigns/[campaignId]/maps/[mapId]': RouteRecordInfo<
+      '/campaigns/[campaignId]/maps/[mapId]',
+      '/campaigns/:campaignId/maps/:mapId',
+      { campaignId: ParamValue<true>, mapId: ParamValue<true> },
+      { campaignId: ParamValue<false>, mapId: ParamValue<false> },
       | never
     >,
     '/campaigns/new': RouteRecordInfo<
@@ -108,13 +115,21 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/campaigns/[campaignId].vue': {
+    'src/pages/campaigns/[campaignId]/index.vue': {
       routes:
-        | '/campaigns/[campaignId]'
+        | '/campaigns/[campaignId]/'
       views:
         | never
       pathParamNames:
-        | 'campaignId'
+        | never
+    }
+    'src/pages/campaigns/[campaignId]/maps/[mapId].vue': {
+      routes:
+        | '/campaigns/[campaignId]/maps/[mapId]'
+      views:
+        | never
+      pathParamNames:
+        | 'mapId'
     }
     'src/pages/campaigns/new.vue': {
       routes:

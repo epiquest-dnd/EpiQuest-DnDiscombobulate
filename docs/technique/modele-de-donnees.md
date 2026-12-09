@@ -423,7 +423,7 @@ Un même fichier n'est enregistré qu'une fois par campagne (index unique sur `c
 | `cellPx` | `int` | ✔ | Taille d'une case sur l'image de fond |
 | `cellFt` | `int` | ✔ | 5 par défaut |
 | `backgroundAssetId` | `uuid` FK `asset` | | `null` si l'image est supprimée |
-| `backgroundOffset` | `jsonb` | ✔ | Décalage `{ x, y }` de l'image par rapport à la grille, en cases ; `{ x: 0, y: 0 }` par défaut |
+| `backgroundOffset` | `jsonb` | ✔ | Position du coin haut gauche de l'image par rapport au coin de la grille, en cases (positive : image décalée vers la droite et le bas) ; `{ x: 0, y: 0 }` par défaut |
 | `fogEnabled` | `bool` | ✔ | |
 | `active` | `bool` | ✔ | Carte montrée aux joueurs. Plusieurs cartes peuvent être actives (groupe séparé). Un joueur ne lit que les cartes actives |
 
