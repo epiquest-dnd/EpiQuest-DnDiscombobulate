@@ -13,20 +13,35 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  file?: Blob;
 };
 
-export async function apiRequest(path: string, { method = 'GET', body }: RequestOptions = {}) {
-  const response = await fetch(`/api${path}`, {
-    method,
-    credentials: 'same-origin',
-    headers:
-      body === undefined
-        ? { Accept: 'application/json' }
-        : { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+function requestInit(method: string, body: unknown, file: Blob | undefined): RequestInit {
+  const init: RequestInit = { method, credentials: 'same-origin' };
+  if (file) {
+    return {
+      ...init,
+      headers: { Accept: 'application/json', 'Content-Type': file.type },
+      body: file,
+    };
+  }
+  if (body === undefined) {
+    return { ...init, headers: { Accept: 'application/json' } };
+  }
+  return {
+    ...init,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  };
+}
+
+export async function apiRequest(
+  path: string,
+  { method = 'GET', body, file }: RequestOptions = {},
+) {
+  const response = await fetch(`/api${path}`, requestInit(method, body, file));
 
   if (response.status === 204) {
     return undefined;

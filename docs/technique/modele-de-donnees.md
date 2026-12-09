@@ -429,7 +429,7 @@ Un même fichier n'est enregistré qu'une fois par campagne (index unique sur `c
 
 Limites (constantes de `packages/shared`) : 1 à 200 cases de côté, `cellPx` de 20 à 512, `cellFt` de 1 à 100. Le type de grille ne change pas après la création, car les coordonnées n'ont pas le même sens sur une grille carrée et hexagonale.
 
-Coordonnées : en cases, en nombres décimaux (un mur passe entre deux cases, un pion de taille G occupe 2 × 2 cases). Pour une grille hexagonale, coordonnées axiales.
+Coordonnées : en cases, en nombres décimaux (un mur passe entre deux cases, un pion de taille G occupe 2 × 2 cases). Pour une grille hexagonale, hexagones **pointe en haut** et coordonnées axiales `{ x: q, y: r }` : l'hexagone `(0, 0)` est en haut à gauche, les lignes impaires sont décalées d'un demi-hexagone vers la droite, et `cellPx` est la largeur d'un hexagone (d'un côté plat à l'autre). Les longueurs (`width`, `height` d'un rectangle, `backgroundOffset`) se comptent en `cellPx` sur les deux types de grille.
 
 #### `map_layer`
 
