@@ -19,6 +19,17 @@ describe('messages des problèmes de brouillon', () => {
     expect(codes.filter((code) => !ISSUE_CODES.includes(code))).toEqual([]);
   });
 
+  it('ont aussi un texte dans l’interface web', () => {
+    const locale = JSON.parse(
+      readFileSync(
+        fileURLToPath(new URL('../../../../web/src/locales/en.json', import.meta.url)),
+        'utf8',
+      ),
+    ) as { character: Record<string, unknown> };
+    const missing = ISSUE_CODES.filter((code) => !locale.character[code.split('.')[1]!]);
+    expect(missing).toEqual([]);
+  });
+
   it('remplacent les paramètres', () => {
     expect(
       issueMessage({

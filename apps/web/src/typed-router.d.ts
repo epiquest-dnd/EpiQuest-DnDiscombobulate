@@ -52,6 +52,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/characters/examples/[characterId]': RouteRecordInfo<
+      '/characters/examples/[characterId]',
+      '/characters/examples/:characterId',
+      { characterId: ParamValue<true> },
+      { characterId: ParamValue<false> },
+      | never
+    >,
     '/design-system': RouteRecordInfo<
       '/design-system',
       '/design-system',
@@ -116,6 +123,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | never
+    }
+    'src/pages/characters/examples/[characterId].vue': {
+      routes:
+        | '/characters/examples/[characterId]'
+      views:
+        | never
+      pathParamNames:
+        | 'characterId'
     }
     'src/pages/design-system.vue': {
       routes:

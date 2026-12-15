@@ -6,7 +6,11 @@ import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
-import { joinCampaignInputSchema, type UserCampaignDto } from '@epiquest/shared';
+import {
+  joinCampaignInputSchema,
+  referenceCharacters,
+  type UserCampaignDto,
+} from '@epiquest/shared';
 import { joinCampaign, listCampaigns } from '../api/campaigns.ts';
 import { apiErrorMessage } from '../api/errors.ts';
 import BrandLockup from '../components/BrandLockup.vue';
@@ -151,6 +155,18 @@ async function signOut() {
             :label="joining ? t('campaigns.join.submitting') : t('campaigns.join.submit')"
           />
         </form>
+      </section>
+
+      <section class="home__section" aria-labelledby="examples-title">
+        <h2 id="examples-title">{{ t('character.examples.title') }}</h2>
+        <p class="muted">{{ t('character.examples.intro') }}</p>
+        <ul class="campaign-list">
+          <li v-for="(_, id) in referenceCharacters" :key="id">
+            <RouterLink :to="`/characters/examples/${id}`">
+              {{ t(`character.examples.names.${id}`) }}
+            </RouterLink>
+          </li>
+        </ul>
       </section>
     </div>
   </main>

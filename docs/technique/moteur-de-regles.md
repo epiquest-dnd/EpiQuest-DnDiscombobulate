@@ -127,3 +127,20 @@ Chaque réponse porte l'en-tête `Server-Timing: rules;dur=…, engine;dur=…` 
 | 99e centile | 4,5 ms |
 
 À refaire sur le VPS de production lors des mesures de performance (exploitation.md, « Mesures »).
+
+## 7. Fiche interactive (web)
+
+Issue #33. La fiche affiche tout ce que renvoie l'API (§6) et lance les jets par `POST /api/rolls` ([des.md §5](des.md#5-lancer)). Aucun calcul de règles côté client.
+
+| Fichier (`apps/web/src/`) | Rôle |
+|---|---|
+| `components/CharacterSheet.vue` | La fiche. Reçoit un brouillon et le résultat du calcul, émet `roll` ; ne charge rien |
+| `components/RollButton.vue` | Une valeur qu'on peut lancer : un vrai bouton |
+| `components/RollLog.vue` | Dernier résultat, annoncé aux lecteurs d'écran (`role="status"`), et les 9 précédents |
+| `dice-rolls.ts` | Appel au serveur et historique de la page |
+| `pages/characters/examples/[characterId].vue` | Les quatre personnages de référence (§4) |
+
+- **Jets** : tests et sauvegardes des six caractéristiques, 18 compétences, initiative, dé de vie, attaque de sort. Avantage et désavantage s'appliquent aux d20, pas au dé de vie.
+- **Accessibilité** : maîtrise (●), expertise (◆), dé écarté, 20 et 1 naturels, surcharge sont toujours écrits en toutes lettres. Le focus reste sur le bouton après un jet, et le bandeau des résultats ne le masque jamais (testé touche par touche dans `e2e/character-sheet.spec.ts`).
+
+**Limites actuelles** : les personnages ne sont pas encore enregistrés, la page ne montre donc que des exemples ; une page de personnage enregistré réutilisera les mêmes composants. Les PV actuels (et l'alerte « PV bas ») viennent avec #55. Les noms (classe, objets) sont tirés des clés du SRD tant que l'API ne renvoie pas les textes de `rules.rule_text`.

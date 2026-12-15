@@ -126,3 +126,6 @@ export type {
   CharacterIssue,
   CharacterSheetDto,
 } from './character-sheet.ts';
+export { dieResultSchema, rollInputSchema, rollResultSchema, rollTermSchema } from './rolls.ts';
+export type { DieResult, RollInput, RollResult, RollTerm } from './rolls.ts';
+export { referenceCharacters } from './reference-characters.ts';
