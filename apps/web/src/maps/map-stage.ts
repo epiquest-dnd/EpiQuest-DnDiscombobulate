@@ -1,4 +1,4 @@
-import type { MapObjectDto, PointDto } from '@epiquest/shared';
+import type { MapObjectDto, PointDto, ShapeDto } from '@epiquest/shared';
 import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import {
   gridCells,
@@ -23,6 +23,16 @@ const GM_LAYER_ALPHA = 0.5;
 const STAGE_COLOR = '#0c152a';
 const MAP_COLOR = '#14213d';
 const GRID_COLOR = '#f6efdf';
+const SELECTION_COLOR = '#4cc9f0';
+const PREVIEW_COLOR = '#f2a900';
+const MIDDLE_BUTTON = 1;
+
+export type StagePointerEvent = {
+  kind: 'down' | 'move' | 'up';
+  world: PointDto;
+  button: number;
+  shiftKey: boolean;
+};
 
 export async function loadTexture(url: string): Promise<Texture> {
   const response = await fetch(url, { credentials: 'same-origin' });
@@ -40,8 +50,14 @@ export class MapStage {
   private readonly backgroundMask = new Graphics();
   private readonly gridLayer = new Graphics();
   private readonly objectsLayer = new Container();
+  private readonly selectionLayer = new Graphics();
+  private readonly previewLayer = new Graphics();
+  private scene: StageScene | null = null;
   private grid: Grid | null = null;
   private dragFrom: PointDto | null = null;
+  private panOnDrag = true;
+  private selectedId: string | null = null;
+  private pointerHandler: ((event: StagePointerEvent) => void) | null = null;
 
   async mount(host: HTMLElement): Promise<void> {
     await this.app.init({ resizeTo: host, background: STAGE_COLOR, antialias: true });
@@ -53,6 +69,8 @@ export class MapStage {
       this.backgroundLayer,
       this.objectsLayer,
       this.gridLayer,
+      this.selectionLayer,
+      this.previewLayer,
     );
     this.backgroundLayer.mask = this.backgroundMask;
     this.app.stage.addChild(this.world);
@@ -61,6 +79,7 @@ export class MapStage {
 
   render(scene: StageScene): void {
     const firstRender = this.grid === null;
+    this.scene = scene;
     this.grid = scene.grid;
     const size = mapPixelSize(scene.grid);
     this.mapArea.clear().rect(0, 0, size.width, size.height).fill(MAP_COLOR);
@@ -68,6 +87,7 @@ export class MapStage {
     this.renderBackground(scene);
     this.renderObjects(scene);
     this.renderGrid(scene.grid);
+    this.renderSelection();
     if (firstRender) {
       this.fit();
     }
@@ -81,6 +101,7 @@ export class MapStage {
     const worldY = (anchor.y - this.world.y) / scale;
     this.world.scale.set(next);
     this.world.position.set(anchor.x - worldX * next, anchor.y - worldY * next);
+    this.renderSelection();
   }
 
   panBy(dx: number, dy: number): void {
@@ -97,6 +118,38 @@ export class MapStage {
       (width - size.width * this.world.scale.x) / 2,
       (height - size.height * this.world.scale.y) / 2,
     );
+    this.renderSelection();
+  }
+
+  toWorld(screen: PointDto): PointDto {
+    const scale = this.world.scale.x;
+    return { x: (screen.x - this.world.x) / scale, y: (screen.y - this.world.y) / scale };
+  }
+
+  onPointer(handler: (event: StagePointerEvent) => void): void {
+    this.pointerHandler = handler;
+  }
+
+  setPanOnDrag(enabled: boolean): void {
+    this.panOnDrag = enabled;
+  }
+
+  setSelection(objectId: string | null): void {
+    this.selectedId = objectId;
+    this.renderSelection();
+  }
+
+  setPreview(shape: ShapeDto | null): void {
+    this.previewLayer.clear();
+    if (!shape || !this.grid) return;
+    const outline = shapeOutline(this.grid, shape);
+    const width = 2 / this.world.scale.x;
+    this.previewLayer.poly(outline, shape.kind === 'rect' || outline.length >= 3);
+    this.previewLayer.stroke({ width, color: PREVIEW_COLOR });
+    for (const point of outline) {
+      this.previewLayer.circle(point.x, point.y, 3 * width);
+    }
+    this.previewLayer.fill(PREVIEW_COLOR);
   }
 
   destroy(): void {
@@ -156,6 +209,24 @@ export class MapStage {
     return shape;
   }
 
+  private renderSelection() {
+    this.selectionLayer.clear();
+    const selected = this.scene?.objects.find((object) => object.id === this.selectedId);
+    if (!selected || !this.grid) return;
+    this.selectionLayer
+      .poly(shapeOutline(this.grid, selected.shape), true)
+      .stroke({ width: 3 / this.world.scale.x, color: SELECTION_COLOR });
+  }
+
+  private emitPointer(kind: StagePointerEvent['kind'], event: PointerEvent) {
+    this.pointerHandler?.({
+      kind,
+      world: this.toWorld({ x: event.offsetX, y: event.offsetY }),
+      button: event.button,
+      shiftKey: event.shiftKey,
+    });
+  }
+
   private renderGrid(grid: Grid) {
     this.gridLayer.clear();
     if (grid.type === 'square') {
@@ -180,19 +251,31 @@ export class MapStage {
       },
       { passive: false },
     );
+    canvas.addEventListener('contextmenu', (event) => event.preventDefault());
     canvas.addEventListener('pointerdown', (event) => {
-      this.dragFrom = { x: event.clientX, y: event.clientY };
       canvas.setPointerCapture(event.pointerId);
+      if (this.panOnDrag || event.button === MIDDLE_BUTTON || !this.pointerHandler) {
+        this.dragFrom = { x: event.clientX, y: event.clientY };
+        return;
+      }
+      this.emitPointer('down', event);
     });
     canvas.addEventListener('pointermove', (event) => {
-      if (!this.dragFrom) return;
-      this.panBy(event.clientX - this.dragFrom.x, event.clientY - this.dragFrom.y);
-      this.dragFrom = { x: event.clientX, y: event.clientY };
+      if (this.dragFrom) {
+        this.panBy(event.clientX - this.dragFrom.x, event.clientY - this.dragFrom.y);
+        this.dragFrom = { x: event.clientX, y: event.clientY };
+        return;
+      }
+      this.emitPointer('move', event);
     });
-    const stopDrag = () => {
-      this.dragFrom = null;
+    const release = (event: PointerEvent) => {
+      if (this.dragFrom) {
+        this.dragFrom = null;
+        return;
+      }
+      this.emitPointer('up', event);
     };
-    canvas.addEventListener('pointerup', stopDrag);
-    canvas.addEventListener('pointercancel', stopDrag);
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
   }
 }

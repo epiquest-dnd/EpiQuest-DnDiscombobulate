@@ -32,6 +32,7 @@ Pages et états testés par axe, au minimum : connexion, liste des campagnes, as
 Ces points demandent une attention particulière, parce que les outils automatiques les voient mal :
 
 - **La carte PixiJS est un canvas** : un lecteur d'écran n'y voit rien. Toute information de la carte (pions, positions, portes, zones, brouillard levé) existe aussi dans la **vue textuelle** HTML, testée par axe (§03-A, ADR-0004).
+- **Éditeur de cartes** : chaque commande a un nom accessible et une touche (outils V, R, P, H ; Ctrl+Z et Ctrl+Y ; [ et ] ; Suppr ; Entrée et Échap pour les formes). Outils et calques sont des boutons radio natifs. Les flèches déplacent la vue, ou l'élément sélectionné. Le rectangle a une alternative au glisser : l'outil forme, point par point. Déplacer un élément sans glisser demande encore le clavier : une alternative par clic reste à faire (critère 2.5.7).
 - **Déplacer un pion sans glisser** (critère 2.5.7 de WCAG 2.2) : chaque déplacement par glisser-déposer a une alternative au clavier (flèches) **et** par clic (sélectionner le pion, puis la case).
 - **Jets de dés et actions de combat** : le résultat est annoncé dans une zone `aria-live`, sans voler le focus.
 - **Couleurs** : PV, états, alliés et ennemis ne sont jamais signalés par la seule couleur (icône, motif ou texte en plus). Le thème PrimeVue respecte les contrastes de la charte.

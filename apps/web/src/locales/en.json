@@ -185,7 +185,10 @@
       "contents": "Map contents",
       "hasBackground": "Background image set.",
       "noBackground": "No background image.",
-      "emptyLayer": "Nothing on this layer."
+      "emptyLayer": "Nothing on this layer.",
+      "help": "Tools: V select · R rectangle · P shape · H pan. Shift: draw without snapping. Shape: click to add points, Enter or click the first point to close, Backspace or right-click to remove the last point, Escape to cancel. Selection: drag or use the arrow keys to move (Shift: small steps), Delete to remove, [ and ] to send backward or bring forward. Ctrl+Z: undo · Ctrl+Y: redo.",
+      "backgroundWithCredit": "Background image set. Credit: {credit}",
+      "imageCredit": "image credit: {credit}"
     },
     "canvas": {
       "label": "Map",
@@ -204,7 +207,61 @@
     "notFound": "This map doesn't exist, or it isn't shown to you.",
     "objectNotFound": "This element no longer exists. Reload the map.",
     "assetNotFound": "This image isn't in the campaign anymore.",
-    "invalidInput": "Check the highlighted fields."
+    "invalidInput": "Check the highlighted fields.",
+    "tools": {
+      "select": "Select",
+      "rect": "Rectangle",
+      "polygon": "Shape",
+      "pan": "Pan"
+    },
+    "toolbar": {
+      "label": "Editing tools",
+      "tool": "Tool",
+      "layer": "Layer",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Y)",
+      "bringForward": "Bring forward (])",
+      "sendBackward": "Send backward ([)",
+      "delete": "Delete (Del)",
+      "history": "History",
+      "selection": "Selection"
+    },
+    "history": {
+      "create": "Add an element",
+      "update": "Change an element",
+      "delete": "Delete an element",
+      "updateMap": "Change the map"
+    },
+    "style": {
+      "title": "Style",
+      "stroke": "Outline",
+      "strokeWidth": "Outline width",
+      "fillEnabled": "Fill",
+      "fill": "Fill colour",
+      "opacity": "Opacity (%)"
+    },
+    "background": {
+      "title": "Background image",
+      "image": "Image",
+      "none": "No image",
+      "assetOption": "{credit} ({width} × {height} px)",
+      "file": "New image",
+      "credit": "Credit",
+      "import": "Import",
+      "importing": "Importing…",
+      "position": "Position",
+      "step": "Step (cells)",
+      "nudge": {
+        "left": "Left",
+        "right": "Right",
+        "up": "Up",
+        "down": "Down"
+      },
+      "calibrate": "Calibrate the grid (currently {cellPx} px per cell)",
+      "spanCells": "Number of cells",
+      "spanPx": "Length on the image (px)",
+      "applyCalibration": "Apply"
+    }
   },
   "assets": {
     "notFound": "This image doesn't exist anymore.",

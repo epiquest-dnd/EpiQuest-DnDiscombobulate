@@ -1,20 +1,28 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { MapObjectDto, PointDto } from '@epiquest/shared';
+import type { MapObjectDto, PointDto, ShapeDto } from '@epiquest/shared';
 import type { Texture } from 'pixi.js';
 import type { Grid } from './grid.ts';
-import { loadTexture, MapStage } from './map-stage.ts';
+import { loadTexture, MapStage, type StagePointerEvent } from './map-stage.ts';
 
-const props = defineProps<{
-  grid: Grid;
-  backgroundAssetId: string | null;
-  backgroundOffset: PointDto;
-  objects: MapObjectDto[];
-  assetUrl: (assetId: string) => string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    grid: Grid;
+    backgroundAssetId: string | null;
+    backgroundOffset: PointDto;
+    objects: MapObjectDto[];
+    assetUrl: (assetId: string) => string;
+    selectedId?: string | null;
+    preview?: ShapeDto | null;
+    panOnDrag?: boolean;
+    interactive?: boolean;
+    keyboardPan?: boolean;
+  }>(),
+  { selectedId: null, preview: null, panOnDrag: true, interactive: false, keyboardPan: true },
+);
 
-const emit = defineEmits<{ imageError: [] }>();
+const emit = defineEmits<{ imageError: []; pointer: [event: StagePointerEvent] }>();
 
 const { t } = useI18n();
 const host = ref<HTMLElement | null>(null);
@@ -54,11 +62,16 @@ async function draw() {
 function onKeydown(event: KeyboardEvent) {
   const current = stage.value;
   if (!current) return;
+  const pan: Record<string, () => void> = props.keyboardPan
+    ? {
+        ArrowLeft: () => current.panBy(PAN_STEP, 0),
+        ArrowRight: () => current.panBy(-PAN_STEP, 0),
+        ArrowUp: () => current.panBy(0, PAN_STEP),
+        ArrowDown: () => current.panBy(0, -PAN_STEP),
+      }
+    : {};
   const actions: Record<string, () => void> = {
-    ArrowLeft: () => current.panBy(PAN_STEP, 0),
-    ArrowRight: () => current.panBy(-PAN_STEP, 0),
-    ArrowUp: () => current.panBy(0, PAN_STEP),
-    ArrowDown: () => current.panBy(0, -PAN_STEP),
+    ...pan,
     '+': () => current.zoomBy(ZOOM_STEP),
     '=': () => current.zoomBy(ZOOM_STEP),
     '-': () => current.zoomBy(1 / ZOOM_STEP),
@@ -77,7 +90,13 @@ onMounted(async () => {
   const created = new MapStage();
   await created.mount(host.value);
   stage.value = created;
+  if (props.interactive) {
+    created.onPointer((event) => emit('pointer', event));
+  }
+  created.setPanOnDrag(props.panOnDrag);
   await draw();
+  created.setSelection(props.selectedId);
+  created.setPreview(props.preview);
 });
 
 onBeforeUnmount(() => {
@@ -96,6 +115,22 @@ watch(
     void draw();
   },
   { deep: true },
+);
+
+watch(
+  () => props.selectedId,
+  (selectedId) => stage.value?.setSelection(selectedId),
+);
+
+watch(
+  () => props.preview,
+  (preview) => stage.value?.setPreview(preview),
+  { deep: true },
+);
+
+watch(
+  () => props.panOnDrag,
+  (panOnDrag) => stage.value?.setPanOnDrag(panOnDrag),
 );
 
 defineExpose({
