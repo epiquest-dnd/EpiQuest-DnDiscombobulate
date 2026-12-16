@@ -17,13 +17,14 @@ import type {
 // Descente récursive caractère par caractère : chaque erreur connaît sa position exacte.
 // Insensible à la casse ; les espaces séparent les éléments et sont ignorés autour d'eux.
 
-/** Limites anti-abus (des.md §3). `maxExplosions` s'applique au lancer (issue #26). */
+/** Limites anti-abus (des.md §3). `maxExplosions` et `maxRerolls` (par dé) s'appliquent au lancer. */
 export const DICE_LIMITS = {
   maxLength: 200,
   maxDice: 100,
   maxSides: 1000,
   maxNumber: 1_000_000,
   maxExplosions: 20,
+  maxRerolls: 100,
 } as const;
 
 export function parseDice(input: string, options: ParseOptions = {}): ParseResult {

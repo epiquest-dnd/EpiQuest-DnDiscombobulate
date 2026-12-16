@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
+import { createDb } from '../apps/server/src/db/client.ts';
+import { readCache } from '../apps/server/src/modules/srd/srd.cache.ts';
+import { importSrd } from '../apps/server/src/modules/srd/srd.import.ts';
 import { e2eDatabaseUrl } from './env.ts';
 
 const migrationsFolder = fileURLToPath(new URL('../apps/server/drizzle', import.meta.url));
@@ -25,6 +28,14 @@ export default async function globalSetup() {
     }
   } finally {
     await pool.end();
+  }
+
+  // La fiche de personnage a besoin des données de règles.
+  const { db, close } = createDb(url);
+  try {
+    await importSrd(db, await readCache());
+  } finally {
+    await close();
   }
 }
 

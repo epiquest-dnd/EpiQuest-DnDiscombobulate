@@ -24,6 +24,9 @@ import { CampaignsService } from './modules/campaigns/campaigns.service.ts';
 import { charactersPaths } from './modules/characters/characters.openapi.ts';
 import { charactersRoutes } from './modules/characters/characters.routes.ts';
 import { CharactersService } from './modules/characters/characters.service.ts';
+import { rollsPaths } from './modules/rolls/rolls.openapi.ts';
+import { rollsRoutes } from './modules/rolls/rolls.routes.ts';
+import { RollsService } from './modules/rolls/rolls.service.ts';
 import { DrizzleRulesRepository } from './modules/srd/rules.repository.drizzle.ts';
 import { RulesService } from './modules/srd/rules.service.ts';
 import { DrizzleMapRepository } from './modules/maps/map.repository.drizzle.ts';
@@ -99,6 +102,12 @@ export function createApiModules({
       middlewares: [requireAuth(authService)],
       router: charactersRoutes(charactersService),
       paths: charactersPaths,
+    },
+    {
+      prefix: '/api/rolls',
+      middlewares: [requireAuth(authService)],
+      router: rollsRoutes(new RollsService()),
+      paths: rollsPaths,
     },
   ];
 }

@@ -1,6 +1,6 @@
 # Moteur de dés
 
-> Analyseur de notation : v1 (issue #21), code dans `packages/rules-engine/src/dice/`. Le lancer côté serveur (§5, issue #26) et les probabilités (§6) restent à écrire.
+> Analyseur de notation (issue #21) et lancer côté serveur (issue #26, §5) : v1, code dans `packages/rules-engine/src/dice/` et `apps/server/src/modules/rolls/`. Les probabilités (§6) et l'enregistrement des jets restent à écrire.
 
 ## 1. Exigences (§02-E)
 
@@ -77,7 +77,8 @@ Constantes `DICE_LIMITS` :
 | Dés lancés par expression (tous groupes, avantage compté 2) | 100 |
 | Faces par dé | 1000 |
 | Nombre écrit dans la saisie | 1 000 000 |
-| Explosions par dé (au lancer, #26) | 20 |
+| Explosions par dé (au lancer) | 20 |
+| Relances par dé avec `r` (au lancer) | 100 |
 
 ## 4. Messages d'erreur
 
@@ -115,11 +116,32 @@ Après un opérateur seul (`2d6r<`, `3d6!>=`), la suggestion complète la condit
 
 Les messages sont annoncés aux lecteurs d'écran (zone `aria-live`), et la partie fautive de la saisie est signalée autrement que par la couleur.
 
-## 5. Générateur aléatoire
+## 5. Lancer
 
 - Générateur cryptographiquement sûr du système, côté serveur uniquement.
 - Tirage sans biais (rejet des valeurs hors plage plutôt que modulo).
-- L'évaluateur reçoit le générateur en paramètre : générateur déterministe à graine dans les tests unitaires, générateur sûr en production.
+- L'évaluateur `rollDice(expression, rollDie)` reçoit le générateur en paramètre : faces imposées dans les tests unitaires, `crypto.randomInt` de Node en production (`rolls.service.ts`).
+
+**API : `POST /api/rolls`** (session obligatoire), corps `{ "expression": "1d20adv+5" }`. Le client n'envoie jamais de résultat. Réponse `RollResult` :
+
+```json
+{
+  "expression": "1d20adv+5",
+  "total": 22,
+  "terms": [
+    { "type": "dice", "sign": 1, "sides": 20, "subtotal": 17, "dice": [
+      { "faces": [4], "rerolled": [], "value": 4, "kept": false },
+      { "faces": [17], "rerolled": [], "value": 17, "kept": true }
+    ] },
+    { "type": "constant", "sign": 1, "value": 5 }
+  ]
+}
+```
+
+- `faces` a plusieurs valeurs quand le dé a explosé : elles s'ajoutent au **même** dé, donc `kh` et `kl` comparent des dés explosions comprises.
+- `rerolled` : faces relancées, qui ne comptent pas. `kept: false` : dé écarté.
+- Expression invalide : 400 `rolls.invalidExpression`, avec dans `fields[0]` le code `dice.*` (§4), la position et la suggestion.
+- Les jets ne sont **pas encore enregistrés** (table `roll` du modèle de données, journal de séance).
 
 ## 6. Probabilités
 
@@ -131,5 +153,5 @@ Les messages sont annoncés aux lecteurs d'écran (zone `aria-live`), et la part
 ## 7. Tests
 
 - Analyseur : un test par élément de la grammaire et par code d'erreur, avec sa position et sa suggestion (`dice.parser.test.ts`). Un test vérifie que chaque code est couvert, un autre que chaque suggestion s'analyse sans erreur.
-- Évaluateur : résultats exacts avec un générateur à graine.
-- **Tests statistiques** (exigés) : par exemple khi-deux sur 100 000 tirages de `d20` et comparaison de la distribution de `4d6kh3` à la distribution exacte, avec un seuil assez large pour éviter les tests instables.
+- Évaluateur : résultats exacts avec des faces imposées (`dice.roll.test.ts`).
+- **Tests statistiques** (exigés) : khi-deux sur 100 000 tirages de `d20`, et de `4d6kh3` contre la distribution exacte de ses 1296 combinaisons (`rolls.service.test.ts`). Seuils larges : moins d'une chance sur un million d'échouer par hasard.
