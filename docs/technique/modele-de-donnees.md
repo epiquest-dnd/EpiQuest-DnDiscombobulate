@@ -423,13 +423,13 @@ Un même fichier n'est enregistré qu'une fois par campagne (index unique sur `c
 | `cellPx` | `int` | ✔ | Taille d'une case sur l'image de fond |
 | `cellFt` | `int` | ✔ | 5 par défaut |
 | `backgroundAssetId` | `uuid` FK `asset` | | `null` si l'image est supprimée |
-| `backgroundOffset` | `jsonb` | ✔ | Décalage `{ x, y }` de l'image par rapport à la grille, en cases ; `{ x: 0, y: 0 }` par défaut |
+| `backgroundOffset` | `jsonb` | ✔ | Position du coin haut gauche de l'image par rapport au coin de la grille, en cases (positive : image décalée vers la droite et le bas) ; `{ x: 0, y: 0 }` par défaut |
 | `fogEnabled` | `bool` | ✔ | |
 | `active` | `bool` | ✔ | Carte montrée aux joueurs. Plusieurs cartes peuvent être actives (groupe séparé). Un joueur ne lit que les cartes actives |
 
 Limites (constantes de `packages/shared`) : 1 à 200 cases de côté, `cellPx` de 20 à 512, `cellFt` de 1 à 100. Le type de grille ne change pas après la création, car les coordonnées n'ont pas le même sens sur une grille carrée et hexagonale.
 
-Coordonnées : en cases, en nombres décimaux (un mur passe entre deux cases, un pion de taille G occupe 2 × 2 cases). Pour une grille hexagonale, coordonnées axiales.
+Coordonnées : en cases, en nombres décimaux (un mur passe entre deux cases, un pion de taille G occupe 2 × 2 cases). Pour une grille hexagonale, hexagones **pointe en haut** et coordonnées axiales `{ x: q, y: r }` : l'hexagone `(0, 0)` est en haut à gauche, les lignes impaires sont décalées d'un demi-hexagone vers la droite, et `cellPx` est la largeur d'un hexagone (d'un côté plat à l'autre). Les longueurs (`width`, `height` d'un rectangle, `backgroundOffset`) se comptent en `cellPx` sur les deux types de grille.
 
 #### `map_layer`
 

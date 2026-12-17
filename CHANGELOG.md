@@ -8,6 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ### Ajouté
 
+- Éditeur de cartes web pour le MJ : dessiner des rectangles et des formes sur une grille carrée ou hexagonale, choisir leur calque et leur style, les déplacer, les supprimer et changer leur ordre, annuler et rétablir. Import d'images de fond créditées et calage de la grille sur l'image. Tout se fait aussi au clavier, et la vue textuelle de la carte décrit chaque élément et le crédit des images.
 - Fiche de personnage interactive sur le web : toutes les valeurs calculées, et un clic ou une touche pour lancer un test, une sauvegarde, une compétence, l'initiative ou un dé de vie, avec avantage ou désavantage. Quatre personnages d'exemple à essayer depuis l'accueil.
 - Jets de dés tirés par le serveur avec un générateur sûr (`POST /api/rolls`), avec le détail de chaque dé.
 - API du moteur de règles (`POST /api/characters/compute`) : à partir d'un brouillon de personnage, renvoie la fiche calculée, les problèmes à corriger champ par champ et les choix encore possibles, pour le web et le mobile.

@@ -20,14 +20,15 @@ import {
   inviteLink,
   listMembers,
   updateCampaign,
-} from '../../api/campaigns.ts';
-import { apiErrorMessage } from '../../api/errors.ts';
-import { campaignFieldErrors, type CampaignFieldErrors } from '../../campaign-form.ts';
-import FormField from '../../components/FormField.vue';
-import VisuallyHidden from '../../components/VisuallyHidden.vue';
+} from '../../../api/campaigns.ts';
+import { apiErrorMessage } from '../../../api/errors.ts';
+import { campaignFieldErrors, type CampaignFieldErrors } from '../../../campaign-form.ts';
+import FormField from '../../../components/FormField.vue';
+import VisuallyHidden from '../../../components/VisuallyHidden.vue';
+import CampaignMaps from '../../../maps/CampaignMaps.vue';
 
 const { t, d } = useI18n();
-const route = useRoute('/campaigns/[campaignId]');
+const route = useRoute('/campaigns/[campaignId]/');
 
 const heading = ref<HTMLElement | null>(null);
 const current = ref<UserCampaignDto | null>(null);
@@ -262,6 +263,8 @@ async function copy(text: string) {
           </li>
         </ul>
       </section>
+
+      <CampaignMaps :campaign-id="current.campaign.id" :is-game-master="isGameMaster" />
 
       <section v-if="isGameMaster" class="campaign__section" aria-labelledby="invite-title">
         <h2 id="invite-title">{{ t('campaigns.invite.title') }}</h2>

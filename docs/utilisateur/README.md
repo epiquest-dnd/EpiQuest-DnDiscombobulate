@@ -13,7 +13,7 @@ Guides pas à pas illustrés ; chaque capture a un texte alternatif.
 
 ### Maître du jeu
 - Créer une campagne et inviter les joueurs (lien ou code)
-- Dessiner une carte : grille, fond, décor, murs et portes
+- [Dessiner une carte](dessiner-une-carte.md) : grille, fond, décor (murs et portes à venir)
 - Préparer une rencontre avec le bestiaire
 - Ouvrir la vue joueurs sur un second écran
 - Mener un combat : initiative, actions, ajouter un effet, corriger ou annuler
